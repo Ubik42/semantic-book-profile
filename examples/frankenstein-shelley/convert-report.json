@@ -75,6 +75,12 @@
   "OEBPS/2014530744694311615_42324-h-0.htm.xhtml（前置片段）→ FRANKENSTEIN:",
   "OEBPS/2014530744694311615_42324-h-1.htm.xhtml → OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
  ],
+ "pagebreaks_demoted": {},
+ "alt_cleaned": 0,
+ "split_merged": 0,
+ "endnotes_collected": 3,
+ "notes_from_markers": 0,
+ "notes_unmatched": [],
  "documents": [
   {
    "name": "001-titlepage.xhtml",
@@ -260,6 +266,12 @@
    "name": "031-chapter.xhtml",
    "type": "chapter",
    "title": "CHAPTER XXIV.",
+   "from": "OEBPS/2014530744694311615_42324-h-2.htm.xhtml"
+  },
+  {
+   "name": "032-endnotes.xhtml",
+   "type": "endnotes",
+   "title": "Notes",
    "from": "OEBPS/2014530744694311615_42324-h-2.htm.xhtml"
   }
  ],

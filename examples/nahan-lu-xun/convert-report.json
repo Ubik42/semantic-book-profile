@@ -57,6 +57,12 @@
   "OEBPS/3691145683358410488_27166-0-1.txt.xhtml → OEBPS/3691145683358410488_27166-0-0.txt.xhtml",
   "OEBPS/3691145683358410488_27166-0-2.txt.xhtml → OEBPS/3691145683358410488_27166-0-1.txt.xhtml"
  ],
+ "pagebreaks_demoted": {},
+ "alt_cleaned": 0,
+ "split_merged": 0,
+ "endnotes_collected": 0,
+ "notes_from_markers": 0,
+ "notes_unmatched": [],
  "documents": [
   {
    "name": "001-preface.xhtml",

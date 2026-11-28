@@ -1,5 +1,5 @@
 [sbp]
-version = "0.4"
+version = "0.5"
 level = 2
 
 [book]
@@ -10,4 +10,8 @@ identifier = "urn:sbp:frankenstein-shelley:2026"
 date = "1831"
 source = "Project Gutenberg #42324 (photo-reprint of the 1831 edition), restructured with the SBP pipeline"
 privacy = "public-domain"
-spine = ["001-titlepage.xhtml", "002-introduction.xhtml", "003-preface.xhtml", "004-chapter.xhtml", "005-chapter.xhtml", "006-chapter.xhtml", "007-chapter.xhtml", "008-chapter.xhtml", "009-chapter.xhtml", "010-chapter.xhtml", "011-chapter.xhtml", "012-chapter.xhtml", "013-chapter.xhtml", "014-chapter.xhtml", "015-chapter.xhtml", "016-chapter.xhtml", "017-chapter.xhtml", "018-chapter.xhtml", "019-chapter.xhtml", "020-chapter.xhtml", "021-chapter.xhtml", "022-chapter.xhtml", "023-chapter.xhtml", "024-chapter.xhtml", "025-chapter.xhtml", "026-chapter.xhtml", "027-chapter.xhtml", "028-chapter.xhtml", "029-chapter.xhtml", "030-chapter.xhtml", "031-chapter.xhtml"]
+spine = ["001-titlepage.xhtml", "002-introduction.xhtml", "003-preface.xhtml", "004-chapter.xhtml", "005-chapter.xhtml", "006-chapter.xhtml", "007-chapter.xhtml", "008-chapter.xhtml", "009-chapter.xhtml", "010-chapter.xhtml", "011-chapter.xhtml", "012-chapter.xhtml", "013-chapter.xhtml", "014-chapter.xhtml", "015-chapter.xhtml", "016-chapter.xhtml", "017-chapter.xhtml", "018-chapter.xhtml", "019-chapter.xhtml", "020-chapter.xhtml", "021-chapter.xhtml", "022-chapter.xhtml", "023-chapter.xhtml", "024-chapter.xhtml", "025-chapter.xhtml", "026-chapter.xhtml", "027-chapter.xhtml", "028-chapter.xhtml", "029-chapter.xhtml", "030-chapter.xhtml", "031-chapter.xhtml", "032-endnotes.xhtml"]
+
+[conversion]
+dropped_class_kinds = 3
+unreviewed = []

@@ -1,0 +1,78 @@
+# 文字修正记录：由转换器根据映射表生成。original 是匹配用的正则，count 是实际修正次数。
+
+[[correction]]
+original = "[ぁ-ゖゝゞヽヾ]"
+corrected = ""
+basis = "删除假名注号（指向已删除的编者注释）"
+count = 205
+kind = "regex"
+
+[[correction]]
+original = "^頭發的故事$"
+corrected = "頭髮的故事"
+basis = "篇名转码错字：頭發 → 頭髮（正文用字保持原样）"
+count = 1
+kind = "regex"
+
+[[correction]]
+original = "︰"
+corrected = "："
+basis = "︰（竖排冒号，转码遗留）→ 全角冒号"
+count = 345
+kind = "regex"
+
+[[correction]]
+original = "我因為耳朵已經諾南熳帕耍　昧心，"
+corrected = "我因為耳朵已經喤喤的響著了，用了心，"
+basis = "社戲：乱码 → 喤喤的響著了，用了心"
+count = 1
+kind = "regex"
+
+[[correction]]
+original = "冬冬\\?\\s*諾南歟　　揮刑\\s*僥愕幕啊！"
+corrected = "冬冬喤喤的響，並沒有听到你的話。"
+basis = "社戲：乱码 → 冬冬喤喤的響，並沒有听到你的話"
+count = 1
+kind = "regex"
+
+[[correction]]
+original = "冬冬\\?\\s*胖　鄭　溝降諞晃杼ㄈХ耍"
+corrected = "冬冬喤喤之災，竟到第一舞台去了，"
+basis = "社戲：乱码 → 冬冬喤喤之災，竟到第一舞台去了"
+count = 1
+kind = "regex"
+
+[[correction]]
+original = "冬冬\\?\\s*諾那麼潁　旌　搪痰幕蔚矗　又　允　\\s*悖　齠\\s*刮沂　蟺皆謖里"
+corrected = "冬冬喤喤的敲打，紅紅綠綠的晃蕩，加之以十二點，忽而使我省悟到在這里"
+basis = "社戲：乱码 → 冬冬喤喤的敲打，紅紅綠綠的晃蕩，加之以十二點，忽而使我省悟到在這里"
+count = 1
+kind = "regex"
+
+[[correction]]
+original = "(烏|枯)　(?=[樹葉])"
+corrected = "\\1桕"
+basis = "風波、社戲：缺字 桕（烏桕樹、枯桕樹）"
+count = 7
+kind = "regex"
+
+[[correction]]
+original = "(一匹|那|刺蝟，|響了，|所謂|看見|貝殼，)　"
+corrected = "\\1猹"
+basis = "故鄉：缺字 猹"
+count = 7
+kind = "regex"
+
+[[correction]]
+original = "（　）"
+corrected = ""
+basis = "删除注号残留（　）"
+count = 24
+kind = "regex"
+
+[[correction]]
+original = "(?<=\\S)　+(?=\\S)"
+corrected = ""
+basis = "删除正文中间孤立的全角空格（注号残留）"
+count = 22
+kind = "regex"
