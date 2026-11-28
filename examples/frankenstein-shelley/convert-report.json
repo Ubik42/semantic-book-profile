@@ -1,0 +1,272 @@
+{
+ "rules": {
+  "10:split_br": 18,
+  "15:span.i0": 15,
+  "10:p.center": 9,
+  "17:span.i2": 4,
+  "12:drop_until": 3,
+  "13:div.poem": 3,
+  "14:div.stanza": 3,
+  "16:span.i1": 3,
+  "18:a.fnanchor pginternal": 3,
+  "19:div.footnote": 3,
+  "20:a.pginternal": 3,
+  "11:split_br": 3,
+  "21:div.figcenter": 2,
+  "0:header.pg-header": 1,
+  "22:div.figleft": 1,
+  "23:div.figright": 1,
+  "5:h1.": 1,
+  "6:h3.": 1,
+  "7:h1.": 1,
+  "8:h2.": 1,
+  "9:h3.": 1,
+  "12:h2.": 1,
+  "24:h3.": 1,
+  "11:p.": 1,
+  "1:footer.": 1
+ },
+ "dropped_class": {
+  "p.center": 18,
+  "span.smcap": 8,
+  "span.label": 3
+ },
+ "dropped_attr": {
+  "hr@style": 43,
+  "p@style": 21,
+  "div@style": 2
+ },
+ "dropped_type": {},
+ "dropped_element": {},
+ "unwrapped": {
+  "span": 11,
+  "div": 5,
+  "段首缩进空格": 3,
+  "块级 br": 2
+ },
+ "renamed": {
+  "a(无链接)->span": 6,
+  "注释 id 上移": 3
+ },
+ "headings_renumbered": {
+  "h2->h1": 31
+ },
+ "sections_added": 31,
+ "documents_split": 3,
+ "reflow": {},
+ "replacements": {},
+ "br_split": {},
+ "zh_spaces_removed": 0,
+ "zh_punct_fixed": 0,
+ "pagebreaks": 0,
+ "noterefs_inferred": 0,
+ "links_rewritten": 3,
+ "links_unresolved": [
+  "001-titlepage.xhtml: 4990666985586066383_illus2-big.jpg.id-1649052859909169043.wrap-0.html.xhtml（已去掉链接）",
+  "012-chapter.xhtml: 4990666985586066383_illus1-big.jpg.id-4500161419929531309.wrap-0.html.xhtml（已去掉链接）"
+ ],
+ "skipped_documents": [
+  "OEBPS/wrap0000.xhtml：只有图片",
+  "OEBPS/2014530744694311615_42324-h-3.htm.xhtml：空文档（）",
+  "OEBPS/4990666985586066383_illus2-big.jpg.id-1649052859909169043.wrap-0.html.xhtml：（映射表）",
+  "OEBPS/4990666985586066383_illus1-big.jpg.id-4500161419929531309.wrap-0.html.xhtml：（映射表）"
+ ],
+ "merged_continuations": [
+  "OEBPS/2014530744694311615_42324-h-0.htm.xhtml（前置片段）→ FRANKENSTEIN:",
+  "OEBPS/2014530744694311615_42324-h-1.htm.xhtml → OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+ ],
+ "documents": [
+  {
+   "name": "001-titlepage.xhtml",
+   "type": "titlepage",
+   "title": "Frankenstein",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "002-introduction.xhtml",
+   "type": "introduction",
+   "title": "INTRODUCTION.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "003-preface.xhtml",
+   "type": "preface",
+   "title": "PREFACE.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "004-chapter.xhtml",
+   "type": "chapter",
+   "title": "LETTER I.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "005-chapter.xhtml",
+   "type": "chapter",
+   "title": "LETTER II.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "006-chapter.xhtml",
+   "type": "chapter",
+   "title": "LETTER III.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "007-chapter.xhtml",
+   "type": "chapter",
+   "title": "LETTER IV.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "008-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER I.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "009-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER II.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "010-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER III.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "011-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER IV.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "012-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER V.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "013-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER VI.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "014-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER VII.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "015-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER VIII.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "016-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER IX.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "017-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER X.",
+   "from": "OEBPS/2014530744694311615_42324-h-0.htm.xhtml"
+  },
+  {
+   "name": "018-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XI.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "019-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XII.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "020-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XIII.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "021-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XIV.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "022-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XV.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "023-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XVI.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "024-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XVII.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "025-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XVIII.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "026-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XIX.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "027-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XX.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "028-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XXI.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "029-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XXII.",
+   "from": "OEBPS/2014530744694311615_42324-h-1.htm.xhtml"
+  },
+  {
+   "name": "030-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XXIII.",
+   "from": "OEBPS/2014530744694311615_42324-h-2.htm.xhtml"
+  },
+  {
+   "name": "031-chapter.xhtml",
+   "type": "chapter",
+   "title": "CHAPTER XXIV.",
+   "from": "OEBPS/2014530744694311615_42324-h-2.htm.xhtml"
+  }
+ ],
+ "epub": "Frankenstein -- Mary Wollstonecraft Shelley -- Project Gutenberg 42324.epub",
+ "sha256": "29b1a0f04ebf0f8480cb1aedcb75d13074f0e456a6ada81e64d944027b8cd012",
+ "map": "maps/frankenstein-shelley.sbp-map.toml",
+ "parse_modes": {
+  "OEBPS/wrap0000.xhtml": "xml+lowercased"
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "rules": {
+  "8:drop_until": 199,
+  "7:p.": 26,
+  "6:p.": 16,
+  "8:p.": 15,
+  "0:header.pg-header": 1,
+  "4:p.": 1,
+  "5:p.": 1,
+  "1:footer.": 1
+ },
+ "dropped_class": {},
+ "dropped_attr": {
+  "p@style": 122,
+  "h2@style": 13,
+  "h1@style": 6
+ },
+ "dropped_type": {},
+ "dropped_element": {},
+ "unwrapped": {},
+ "renamed": {
+  "标题编号→sbp-num": 9
+ },
+ "headings_renumbered": {},
+ "sections_added": 42,
+ "documents_split": 3,
+ "reflow": {
+  "lines_joined": 1505,
+  "paragraphs": 1330
+ },
+ "replacements": {
+  "︰（竖排冒号，转码遗留）→ 全角冒号": 345,
+  "删除假名注号（指向已删除的编者注释）": 205,
+  "删除注号残留（　）": 24,
+  "删除正文中间孤立的全角空格（注号残留）": 22,
+  "故鄉：缺字 猹": 7,
+  "風波、社戲：缺字 桕（烏桕樹、枯桕樹）": 7,
+  "社戲：乱码 → 喤喤的響著了，用了心": 1,
+  "社戲：乱码 → 冬冬喤喤的響，並沒有听到你的話": 1,
+  "社戲：乱码 → 冬冬喤喤之災，竟到第一舞台去了": 1,
+  "社戲：乱码 → 冬冬喤喤的敲打，紅紅綠綠的晃蕩，加之以十二點，忽而使我省悟到在這里": 1,
+  "篇名转码错字：頭發 → 頭髮（正文用字保持原样）": 1
+ },
+ "br_split": {},
+ "zh_spaces_removed": 20,
+ "zh_punct_fixed": 0,
+ "pagebreaks": 0,
+ "noterefs_inferred": 0,
+ "links_rewritten": 0,
+ "links_unresolved": [],
+ "skipped_documents": [
+  "OEBPS/wrap0000.xhtml：只有图片",
+  "OEBPS/3691145683358410488_27166-0-0.txt.xhtml：空文档（《吶喊》自序）",
+  "OEBPS/3691145683358410488_27166-0-3.txt.xhtml：空文档（）"
+ ],
+ "merged_continuations": [
+  "OEBPS/3691145683358410488_27166-0-1.txt.xhtml → OEBPS/3691145683358410488_27166-0-0.txt.xhtml",
+  "OEBPS/3691145683358410488_27166-0-2.txt.xhtml → OEBPS/3691145683358410488_27166-0-1.txt.xhtml"
+ ],
+ "documents": [
+  {
+   "name": "001-preface.xhtml",
+   "type": "preface",
+   "title": "《吶喊》自序",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "002-chapter.xhtml",
+   "type": "chapter",
+   "title": "狂人日記",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "003-chapter.xhtml",
+   "type": "chapter",
+   "title": "孔乙己",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "004-chapter.xhtml",
+   "type": "chapter",
+   "title": "藥",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "005-chapter.xhtml",
+   "type": "chapter",
+   "title": "明天",
+   "from": "OEBPS/3691145683358410488_27166-0-2.txt.xhtml"
+  },
+  {
+   "name": "006-chapter.xhtml",
+   "type": "chapter",
+   "title": "一件小事",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "007-chapter.xhtml",
+   "type": "chapter",
+   "title": "頭髮的故事",
+   "from": "OEBPS/3691145683358410488_27166-0-2.txt.xhtml"
+  },
+  {
+   "name": "008-chapter.xhtml",
+   "type": "chapter",
+   "title": "風波",
+   "from": "OEBPS/3691145683358410488_27166-0-2.txt.xhtml"
+  },
+  {
+   "name": "009-chapter.xhtml",
+   "type": "chapter",
+   "title": "故鄉",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "010-chapter.xhtml",
+   "type": "chapter",
+   "title": "阿Q正傳",
+   "from": "OEBPS/3691145683358410488_27166-0-1.txt.xhtml"
+  },
+  {
+   "name": "011-chapter.xhtml",
+   "type": "chapter",
+   "title": "端午節",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "012-chapter.xhtml",
+   "type": "chapter",
+   "title": "白光",
+   "from": "OEBPS/3691145683358410488_27166-0-2.txt.xhtml"
+  },
+  {
+   "name": "013-chapter.xhtml",
+   "type": "chapter",
+   "title": "兔和貓",
+   "from": "OEBPS/3691145683358410488_27166-0-1.txt.xhtml"
+  },
+  {
+   "name": "014-chapter.xhtml",
+   "type": "chapter",
+   "title": "鴨的喜劇",
+   "from": "OEBPS/3691145683358410488_27166-0-0.txt.xhtml"
+  },
+  {
+   "name": "015-chapter.xhtml",
+   "type": "chapter",
+   "title": "社戲",
+   "from": "OEBPS/3691145683358410488_27166-0-1.txt.xhtml"
+  }
+ ],
+ "epub": "pg27166-images-3.epub",
+ "sha256": "0eeecc592204a6c5b93f5f4a5cd0784c99bbb44f20b58ed3cbde7ca2cefe00c6",
+ "map": "maps/nahan-lu-xun.sbp-map.toml",
+ "parse_modes": {
+  "OEBPS/wrap0000.xhtml": "xml+lowercased"
+ }
+}
