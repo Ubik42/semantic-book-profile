@@ -19,8 +19,6 @@ AI 已经能可靠地识别结构，但它的输出不稳定。SBP 提供一个*
 | [`spec/PIPELINE.md`](spec/PIPELINE.md) | 转换、检查、构建工具与映射表格式 |
 | [`tools/`](tools/) | `sbp_lint.py` 检查；`sbp_from_epub.py` 转换；`sbp_build.py` 构建 HTML 与 EPUB；`sbp_convert.py` 转换库 |
 | [`templates/`](templates/) | 参考主题与 HTML 阅读器外壳 |
-| [`maps/`](maps/) | 映射表：古登堡共用规则与两本示范书 |
-| [`examples/`](examples/) | 公版示范书《吶喊》与 *Frankenstein*：SBP 源、EPUB、HTML 阅读版、清洗前后对照 |
 
 ## 快速开始
 
@@ -67,5 +65,4 @@ SBP_EPUBCHECK=/path/to/epubcheck.jar python tools/sbp_build.py work/my-book/sour
 ## 许可
 
 - 规范与文档（`spec/`、各 README）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-- 代码、主题与映射表：[MIT](LICENSE)
-- `examples/` 中的书籍文本：公版
+- 代码与主题：[MIT](LICENSE)
