@@ -6,7 +6,8 @@ Usage:
 HTML: templates/html-book shell (html_shell.py) + templates/sbp-theme/sbp.css; one page per document.
 EPUB 3: OPF and nav generated from book.toml and headings; DPUB-ARIA roles from epub:type; CJK/Latin
 boundaries get span.sbp-autospace (most EPUB engines lack text-autospace). --check runs epubcheck.
-Default output: <source>/../exports/sbp-html and <source>/../exports/<id>.epub.
+Default output (trial builds): <source>/../temp/sbp-html and <source>/../temp/<id>.epub. Delivered outputs are built by
+sbp_deliver.py into exports/ (TASK_LAYOUT).
 """
 import argparse
 import datetime
@@ -32,11 +33,14 @@ THEME = ROOT / 'templates' / 'sbp-theme'
 SHELL_ASSETS = ROOT / 'templates' / 'html-book'
 import os
 import shutil as _sh
-# epubcheck: $SBP_EPUBCHECK (jar path) and $SBP_JAVA, else the copies under tools/, else java on PATH
-_local_jar = ROOT / 'tools' / 'epubcheck' / 'epubcheck-5.4.0' / 'epubcheck.jar'
-_local_java = ROOT / 'tools' / 'java' / 'jdk-21.0.12.1+1-jre' / 'bin' / 'java.exe'
-EPUBCHECK = Path(os.environ.get('SBP_EPUBCHECK') or _local_jar)
-JAVA = os.environ.get('SBP_JAVA') or (str(_local_java) if _local_java.exists() else (_sh.which('java') or 'java'))
+# epubcheck: config/local.toml via local_config (workbench), else $SBP_EPUBCHECK / $SBP_JAVA, else tools/, else PATH
+try:
+    from local_config import EPUBCHECK, JAVA
+except ImportError:
+    _local_jar = ROOT / 'tools' / 'epubcheck' / 'epubcheck-5.4.0' / 'epubcheck.jar'
+    _local_java = ROOT / 'tools' / 'java' / 'jdk-21.0.12.1+1-jre' / 'bin' / 'java.exe'
+    EPUBCHECK = Path(os.environ.get('SBP_EPUBCHECK') or _local_jar)
+    JAVA = os.environ.get('SBP_JAVA') or (str(_local_java) if _local_java.exists() else (_sh.which('java') or 'java'))
 DPUB_ROLE = {'chapter': 'doc-chapter', 'introduction': 'doc-introduction', 'acknowledgments': 'doc-acknowledgments',
              'glossary': 'doc-glossary', 'index': 'doc-index', 'footnote': 'doc-footnote',
              'noteref': 'doc-noteref', 'pagebreak': 'doc-pagebreak', 'subtitle': 'doc-subtitle',
@@ -125,13 +129,22 @@ def serialize_html(el):
     return re.sub(r'\s+xmlns(:\w+)?="[^"]*"', '', s)
 
 
+def cover_name(book):
+    """Published name of the cover: cover.<ext> beside the documents, so it never collides with figures."""
+    return 'cover' + Path(book['cover']).suffix.lower()
+
+
 def default_front(book, docs):
     creators = '、'.join(f"{c['name']}（{ROLE_NAME.get(c.get('role'), c.get('role', ''))}）" for c in book.get('creators', []))
     rows = [f'<p class="meta">{html.escape(creators)}</p>'] if creators else []
-    for k, lab in (('date', '年份'), ('publisher', '出版'), ('source', '来源')):
+    for k, lab in (('edition', '版次'), ('date', '出版时间'), ('original_date', '原书出版'), ('publisher', '出版'), ('series', '丛书'), ('source', '来源')):
         if book.get(k):
             rows.append(f'<p class="meta">{lab}：{html.escape(str(book[k]))}</p>')
-    return ('<section class="home-intro"><h1>' + html.escape(book['title']) + '</h1>' + ''.join(rows) +
+    if book.get('description'):
+        rows.append(f'<p class="home-description">{html.escape(book["description"])}</p>')
+    cover = (f'<p class="home-cover"><img src="{cover_name(book)}" alt="{html.escape(book["title"])} 封面"/></p>'
+             if book.get('cover') else '')
+    return ('<section class="home-intro">' + cover + '<h1>' + html.escape(book['title']) + '</h1>' + ''.join(rows) +
             '<p><a class="start" href="{{first}}">开始阅读</a></p></section>'
             '<section class="home-toc"><h2>目录</h2>{{toc}}</section>')
 
@@ -143,9 +156,12 @@ def build_html(src, meta, book, docs, out, front):
     (out / 'assets').mkdir()
     if (src / 'images').exists():
         shutil.copytree(src / 'images', out / 'images')
+    if book.get('cover'):
+        shutil.copy2(src / book['cover'], out / cover_name(book))
     for f in ('reader.css', 'reader.js'):
         shutil.copy2(SHELL_ASSETS / f, out / 'assets' / f)
-    shutil.copy2(THEME / 'sbp.css', out / 'assets' / 'sbp.css')
+    (out / 'assets' / 'sbp.css').write_text((THEME / 'sbp.css').read_text(encoding='utf-8') + theme_ext(book),
+                                           encoding='utf-8')
     pages = []
     for d in docs:
         top = etree.fromstring(etree.tostring(d['top']))
@@ -203,8 +219,19 @@ def insert_autospace(top):
     return count
 
 
-def epub_css():
-    sbp = (THEME / 'sbp.css').read_text(encoding='utf-8').replace('epub\\:type', 'epub|type')
+def theme_ext(book):
+    """Theme extensions named in book.toml ([book] theme_ext = ["solfege"]): templates/sbp-theme/ext/<name>.css.
+    They style a book's x- extension classes; the source itself never carries CSS (SBP 1)."""
+    out = ''
+    for name in (book or {}).get('theme_ext', []):
+        f = THEME / 'ext' / f'{name}.css'
+        if f.exists():
+            out += f'\n/* ext: {name} */\n' + f.read_text(encoding='utf-8')
+    return out
+
+
+def epub_css(book=None):
+    sbp = ((THEME / 'sbp.css').read_text(encoding='utf-8') + theme_ext(book)).replace('epub\\:type', 'epub|type')
     base = (THEME / 'epub-base.css').read_text(encoding='utf-8')
     return ('@namespace epub "http://www.idpf.org/2007/ops";\n' + base + '\n' + sbp +
             '\n/* EPUB：间距已由 span.sbp-autospace 提供 */\nhtml{text-autospace:no-autospace}\n')
@@ -247,8 +274,31 @@ def opf(book, docs, images, ident, has_pages):
     extra = ''.join(f'<dc:{k}>{html.escape(str(book[k]))}</dc:{k}>\n' for k in ('publisher', 'date') if book.get(k))
     if book.get('source'):
         extra += f'<dc:source>{html.escape(book["source"])}</dc:source>\n'
+    if book.get('description'):
+        extra += f'<dc:description>{html.escape(book["description"])}</dc:description>\n'
+    for subj in ([book['category']] if book.get('category') else []) + list(book.get('subjects', [])):
+        extra += f'<dc:subject>{html.escape(subj)}</dc:subject>\n'
+    if book.get('original_title'):
+        extra += f'<meta property="dcterms:alternative">{html.escape(book["original_title"])}</meta>\n'
+    if book.get('edition'):
+        extra += f'<meta property="schema:bookEdition">{html.escape(str(book["edition"]))}</meta>\n'
+    if book.get('series'):
+        idx = str(book.get('series_index', ''))
+        extra += (f'<meta property="belongs-to-collection" id="series">{html.escape(book["series"])}</meta>\n'
+                  '<meta refines="#series" property="collection-type">series</meta>\n')
+        if idx:
+            extra += f'<meta refines="#series" property="group-position">{html.escape(idx)}</meta>\n'
+        # EPUB 2 style series meta: Calibre and most library sites read this form
+        extra += f'<meta name="calibre:series" content="{html.escape(book["series"])}"/>\n'
+        if idx:
+            extra += f'<meta name="calibre:series_index" content="{html.escape(idx)}"/>\n'
+    if book.get('cover'):
+        extra += '<meta name="cover" content="cover"/>\n'
     manifest = ['<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>',
                 '<item id="css" href="css/book.css" media-type="text/css"/>']
+    if book.get('cover'):
+        manifest.append(f'<item id="cover" href="{cover_name(book)}" '
+                        f'media-type="{mimetypes.guess_type(book["cover"])[0]}" properties="cover-image"/>')
     for i, d in enumerate(docs, 1):
         props = ' properties="mathml"' if d['math'] else ''
         manifest.append(f'<item id="d{i}" href="{d["file"]}" media-type="application/xhtml+xml"{props}/>')
@@ -309,11 +359,13 @@ def build_epub(src, meta, book, docs, out_file):
         z.writestr('OEBPS/content.opf', opf(book, edocs, images, ident, any(d['pagebreaks'] for d in edocs)),
                    compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('OEBPS/nav.xhtml', nav_doc(book, edocs, lang), compress_type=zipfile.ZIP_DEFLATED)
-        z.writestr('OEBPS/css/book.css', epub_css(), compress_type=zipfile.ZIP_DEFLATED)
+        z.writestr('OEBPS/css/book.css', epub_css(book), compress_type=zipfile.ZIP_DEFLATED)
         for d in edocs:
             z.writestr(f'OEBPS/{d["file"]}', d['xml'], compress_type=zipfile.ZIP_DEFLATED)
         for img in images:
             z.write(src / 'images' / img, f'OEBPS/images/{img}', compress_type=zipfile.ZIP_DEFLATED)
+        if book.get('cover'):
+            z.write(src / book['cover'], f'OEBPS/{cover_name(book)}', compress_type=zipfile.ZIP_STORED)
     return out_file, spaces
 
 
@@ -336,8 +388,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('source', type=Path)
     ap.add_argument('--format', choices=('html', 'epub', 'both'), default='both')
-    ap.add_argument('--out', type=Path, help='HTML output directory (default <work>/exports/sbp-html)')
-    ap.add_argument('--epub', type=Path, help='EPUB output file (default <work>/exports/<id>.epub)')
+    ap.add_argument('--out', type=Path, help='HTML output directory (default <work>/temp/sbp-html)')
+    ap.add_argument('--epub', type=Path, help='EPUB output file (default <work>/temp/<id>.epub)')
     ap.add_argument('--front', type=Path)
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
@@ -345,10 +397,10 @@ def main():
     meta, book, docs = load(src)
     work = src.parent
     if a.format in ('html', 'both'):
-        out = build_html(src, meta, book, docs, a.out or work / 'exports' / 'sbp-html', a.front)
+        out = build_html(src, meta, book, docs, a.out or work / 'temp' / 'sbp-html', a.front)
         print('html ->', out)
     if a.format in ('epub', 'both'):
-        epub, spaces = build_epub(src, meta, book, docs, a.epub or work / 'exports' / f'{work.name}.epub')
+        epub, spaces = build_epub(src, meta, book, docs, a.epub or work / 'temp' / f'{work.name}.epub')
         print('epub ->', epub, f'（autospace {spaces}）')
         if a.check:
             res = epubcheck(epub)

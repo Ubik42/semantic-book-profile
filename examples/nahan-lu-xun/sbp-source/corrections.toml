@@ -1,4 +1,4 @@
-# 文字修正记录：由转换器根据映射表生成。original 是匹配用的正则，count 是实际修正次数。
+# 修正记录：由转换器根据映射表生成。文字修正的 original 是匹配用的正则；kind = "structure" 是结构修正；count 是实际次数。
 
 [[correction]]
 original = "[ぁ-ゖゝゞヽヾ]"

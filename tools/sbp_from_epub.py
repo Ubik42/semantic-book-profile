@@ -15,6 +15,7 @@ import json
 import posixpath
 import re
 import shutil
+import sys
 import tomllib
 import zipfile
 from pathlib import Path
@@ -34,6 +35,9 @@ def archive(epub, work):
     src.mkdir(parents=True, exist_ok=True)
     dest = src / epub.name
     if epub.resolve() != dest.resolve():
+        if dest.exists() and dest.read_bytes() != epub.read_bytes():
+            sys.exit(f'{dest} already holds a different original; convert from it, or remove it first '
+                     '(a delivered SBP EPUB must never replace the archived source)')
         shutil.copy2(epub, dest)
     digest = hashlib.sha256(dest.read_bytes()).hexdigest()
     man = src / 'manifest.json'
@@ -162,7 +166,14 @@ def main():
     book['language'] = lang
     book.setdefault('source', f'{epub.name}（sha256 {digest[:12]}）')
     book['privacy'] = conf.get('book', {}).get('privacy', a.privacy)
-    C.write_source(units, out, book, level=a.level, conf=conf, report_path=work / 'review' / 'sbp' / 'convert-report.json',
+    import sbp_cover
+    data, ext = sbp_cover.epub_cover(epub)
+    if data:
+        ext = '.jpg' if ext == '.jpeg' else ext
+        (out / f'cover{ext}').write_bytes(data)
+        book['cover'] = f'cover{ext}'
+    C.write_source(units, out, book, level=a.level, conf=conf, conversion={'input': epub.name, 'input_sha256': digest},
+                   report_path=work / 'review' / 'sbp' / 'convert-report.json',
                    extra_report={'epub': epub.name, 'sha256': digest, 'map': (map_path.relative_to(ROOT).as_posix() if map_path.is_relative_to(ROOT) else map_path.name) if conf else None,
                                  'parse_modes': {k: v for k, v in parse_modes.items() if v != 'xml'}})
     print(C.summary())
