@@ -92,7 +92,17 @@ SBP_EPUBCHECK=/path/to/epubcheck.jar python tools/sbp_build.py work/my-book/sour
 
 ## 状态
 
-工作草案，规范随试点结果修订，修订记录见规范第 11 节。仓库只包含公版或有权分享的内容；问题反馈请提交 [issue](https://github.com/Ubik42/semantic-book-profile/issues)。
+工作草案，规范随试点结果修订。版本变化见 [CHANGELOG](CHANGELOG.md)，规则修订见规范第 12 节。仓库只包含公版或有权分享的内容。
+
+## 反馈与贡献
+
+- 缺陷与规则提议：提交 [issue](https://github.com/Ubik42/semantic-book-profile/issues/new/choose)，模板会列出需要的信息。
+- 提交改动前请阅读 [贡献指南](CONTRIBUTING.md)；参与即表示同意遵守 [行为准则](CODE_OF_CONDUCT.md)。
+- 安全问题按 [安全策略](SECURITY.md) 私下报告。
+
+## 引用
+
+学术或项目中引用 SBP，请使用仓库的 [`CITATION.cff`](CITATION.cff)（GitHub 页面右侧 “Cite this repository”）。
 
 ## 许可
 

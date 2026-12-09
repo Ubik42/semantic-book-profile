@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use SBP in your work, please cite it as below."
+title: "Semantic Book Profile (SBP): a strict, machine-checkable EPUB 3 profile"
+type: software
+authors:
+  - alias: Ubik42
+version: 0.6.1
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/Ubik42/semantic-book-profile"
+url: "https://github.com/Ubik42/semantic-book-profile/blob/main/spec/SBP_SPEC.md"
+abstract: >-
+  SBP is a strict profile of EPUB 3 for reflowable books, with 60 numbered,
+  machine-checkable rules, a CJK typography layer (GB/T 15834, W3C clreq),
+  and an AI-assisted conversion pipeline in which an AI writes reviewable
+  class maps and deterministic code builds an HTML reading edition and an
+  EPUB that passes epubcheck.
+keywords:
+  - epub
+  - epub3
+  - ebook
+  - linter
+  - semantic markup
+  - CJK typography
+  - digital publishing
