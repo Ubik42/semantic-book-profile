@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import json
 import posixpath
+import html.entities
 import re
 import shutil
 import sys
@@ -67,9 +68,30 @@ def lowercase_names(root):
     return changed
 
 
+XML_ENTITIES = {'amp', 'lt', 'gt', 'quot', 'apos'}
+
+
+def html_entities_to_chars(data):
+    """HTML named entities (&nbsp;) are not defined in XML: an XHTML DOCTYPE lets lxml keep them as unresolved
+    entity nodes, which later serialize back as undefined entities. Replace them with their characters."""
+    text = data.decode('utf-8', errors='surrogateescape') if isinstance(data, bytes) else data
+    if '&' not in text:
+        return data
+
+    def sub(m):
+        name = m.group(1)
+        if name in XML_ENTITIES:
+            return m.group(0)
+        ch = html.entities.html5.get(name + ';')
+        return ch if ch is not None and ch not in '<&' else m.group(0)
+    out = re.sub(r'&([A-Za-z][A-Za-z0-9]*);', sub, text)
+    return out.encode('utf-8', errors='surrogateescape') if isinstance(data, bytes) else out
+
+
 def parse_doc(data):
     """Strict XHTML first, then a recovering XML parse, then the HTML parser (re-namespaced)."""
     root, mode = None, 'xml'
+    data = html_entities_to_chars(data)
     try:
         root = etree.fromstring(data, etree.XMLParser(huge_tree=True))
     except etree.XMLSyntaxError:

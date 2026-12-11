@@ -178,7 +178,7 @@ def build_html(src, meta, book, docs, out, front):
         pages.append({'file': d['file'], 'page': d['file'].replace('.xhtml', '.html'), 'label': label,
                       'title': d['title'], 'heads': heads, 'content': serialize_html(top),
                       'kind': 'preserve' if 'sbp-original' in (top.get('class') or '') else 'translate',
-                      'home_only': d['type'] == 'titlepage'})
+                      'home_only': d['type'] == 'titlepage', 'type': d['type']})
     intro = front.read_text(encoding='utf-8') if front else default_front(book, docs)
     titlepage = next((p for p in pages if p['home_only']), None)
     if titlepage and not front:
@@ -239,10 +239,20 @@ def epub_css(book=None):
 
 def nav_doc(book, docs, lang):
     items = []
+    part_open = False  # documents after a part nest under it (html_shell.TOP_LEVEL types stay at the top)
     for d in docs:
         sub = ''.join(f'<li><a href="{d["file"]}#{i}">{html.escape(t)}</a></li>' for lvl, i, t in d['heads'] if lvl == 1)
         label = (d['label'] + ' ') if d.get('label') and not d['title'].startswith(d['label']) else ''
-        items.append(f'<li><a href="{d["file"]}">{html.escape(label + d["title"])}</a>' + (f'<ol>{sub}</ol>' if sub else '') + '</li>')
+        item = f'<a href="{d["file"]}">{html.escape(label + d["title"])}</a>' + (f'<ol>{sub}</ol>' if sub else '')
+        if d['type'] == 'part':
+            items.append(['<li>' + item, []])
+            part_open = True
+        elif part_open and d["type"] not in H.TOP_LEVEL:
+            items[-1][1].append(f'<li>{item}</li>')
+        else:
+            part_open = False
+            items.append(['<li>' + item, []])
+    items = [head + (f'<ol>{"".join(kids)}</ol>' if kids else '') + '</li>' for head, kids in items]
     pages = ''.join(f'<li><a href="{d["file"]}#{pid}">{html.escape(t)}</a></li>'
                     for d in docs for pid, t in d['pagebreaks'])
     body_start = next((d['file'] for d in docs if d['type'] not in ('titlepage', 'halftitlepage', 'copyright-page',

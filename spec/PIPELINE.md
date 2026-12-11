@@ -118,7 +118,7 @@ keep_empty = true
 | `figure_caption_next` | 与下一个指定元素合成 `figure`/`figcaption` |
 | `caption_for_next` | 图前的标签段（“例1-1”）：并为后面 `figure` 的 `figcaption`；后面是只含图片的段落时先包成 `figure`。值是允许的后随元素名；`caption_skip` 列出中间可以跳过的元素（`tag.原class`，例如光盘标记） |
 | `split_at`、`split_rest` | 一个源元素含两个元素的内容：在正则第一次匹配处切开，后半段按 `split_rest` 生成（`tag`、`class`、`type`、`wrap`、`wrap_type`；`place = "after_parent"` 放到外层容器之后；`take_next = N` 把后随的 N 个元素收进新容器） |
-| `wrap`、`wrap_type`、`wrap_class`、`wrap_next` | 把本元素和后随的 `wrap_next` 个元素包进新容器（例如没有外层的题词与出处 → `blockquote[epigraph]`） |
+| `wrap`、`wrap_type`、`wrap_class`、`wrap_next` | 把本元素和后随的 `wrap_next` 个元素包进新容器（例如没有外层的题词与出处 → `blockquote[epigraph]`）。加 `wrap_run = true` 时改为：连续被本规则匹配的兄弟元素共用一个容器（例如多段信件、字条、引文） |
 | `list_level`、`list`、`list_marker` | 平铺的条目段落：按层级（1、2……）组成嵌套列表，`list` 为 `ol`（默认）或 `ul`。`ol` 的标号规则、连续时由列表生成（`type`、`start`、`li@value`），并从文字中删去；不规则时保留在 `span.sbp-num` 中，列表加 `sbp-labeled`。`list_marker` 是自定义标号正则。紧跟在一个列表之后的第 2 级条目嵌套到该列表的最后一项 |
 | `list_continue` | 条目下的续行：并入前一个条目 |
 | `index_level` | 平铺的索引段落：1 为主条目，2 为子条目……；连续的条目段落组成嵌套的 `ul[index-entry-list] > li[index-entry]` |

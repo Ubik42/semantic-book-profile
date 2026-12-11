@@ -226,6 +226,9 @@ def matches(rule, el, name, orig):
     return True
 
 
+RUN_MARK = 'data-sbp-run'  # temporary: marks a wrap_run container while the rules run
+
+
 def apply_map(body, rules, name):
     orig = {el: el.get('class') for el in body.iter() if isinstance(el.tag, str)}  # match on source classes
     redo = []
@@ -233,6 +236,9 @@ def apply_map(body, rules, name):
     if redo:  # a paragraph that received a merged continuation is matched again (e.g. merge, then split_term)
         _apply_rules(redo, [r if not r.get('merge_into_previous') else {**r, 'tag': '\0'} for r in rules],
                      name, orig, [])
+    for box in body.iter():
+        if isinstance(box.tag, str) and RUN_MARK in box.attrib:
+            del box.attrib[RUN_MARK]
 
 
 def _apply_rules(elements, rules, name, orig, redo):
@@ -434,7 +440,27 @@ def _apply_rules(elements, rules, name, orig, redo):
                         twin.append(nxt)
                         twin.tail = (twin.tail or '') + (tail or '')
                     STATS['rules'][f'{i}:split_at'] += 1
-            if r.get('wrap'):
+            if r.get('wrap') and r.get('wrap_run'):
+                # consecutive siblings matched by this rule share one container (a letter of several paragraphs)
+                prev = el.getprevious()
+                while prev is not None and not isinstance(prev.tag, str):
+                    prev = prev.getprevious()
+                if prev is not None and prev.get(RUN_MARK) == str(i) and not (prev.tail or '').strip():
+                    prev.tail, el.tail = el.tail, None
+                    prev.append(el)
+                    STATS['rules'][f'{i}:wrap_run'] += 1
+                else:
+                    box = etree.Element(q(r['wrap']))
+                    box.set(RUN_MARK, str(i))
+                    if r.get('wrap_type'):
+                        box.set(EP_TYPE, r['wrap_type'])
+                    if r.get('wrap_class'):
+                        box.set('class', r['wrap_class'])
+                    el.addprevious(box)
+                    box.tail, el.tail = el.tail, None
+                    box.append(el)
+                    STATS['rules'][f'{i}:wrap'] += 1
+            elif r.get('wrap'):
                 # wrap this element and the next N element siblings (wrap_next, default 0) in a new container
                 box = etree.Element(q(r['wrap']))
                 if r.get('wrap_type'):
@@ -735,6 +761,13 @@ def infer_notes(body):
                 n.set('id', inner.get('id'))
                 drop(inner)
                 STATS['renamed']['注释 id 上移'] += 1
+            else:  # the whole note text wrapped in one element carrying the id (often a link back to the text)
+                kids = [c for c in n if isinstance(c.tag, str)]
+                if len(kids) == 1 and kids[0].get('id') and local(kids[0]) in ('a', 'span') \
+                        and not (n.text or '').strip() and not (kids[0].tail or '').strip():
+                    n.set('id', kids[0].get('id'))
+                    unwrap(kids[0])
+                    STATS['renamed']['注释 id 上移'] += 1
     by_id = {el.get('id'): el for el in body.iter() if isinstance(el.tag, str) and el.get('id')}
     notes = [el for el in by_id.values() if set(L.types(el)) & L.NOTE_TYPES]
     for a in list(body.iter(q('a'))):
@@ -1467,10 +1500,12 @@ def apply_inserts(body, inserts, name):
             new.set(EP_TYPE, ins['type'])
         if ins.get('class'):
             new.set('class', ins['class'])
-        new.set('id', ins.get('id', f'{ref_id}-ins{k}'))
-        if ins.get('before'):
+        new.set('id', ins.get('id', f'{ref_id.lstrip(":")}-ins{k}'))
+        if ins.get('into'):  # first child of the referenced element (a heading for a section or the body)
+            new.tail = '\n'
+            ref.insert(0, new)
+        elif ins.get('before'):
             ref.addprevious(new)
-            new.tail = ref.getparent().text if False else None
         else:
             new.tail, ref.tail = ref.tail, None
             ref.addnext(new)
@@ -1783,6 +1818,11 @@ def assemble(units, doc_rules, default_type='chapter', name_fn=None):
 
 def rewrite_links_and_images(units, out, read_asset):
     """Point internal links at the output documents; collect images into out/images/."""
+    for u in units:  # HTML width/height must be integers (EPUB): drop percentages and other values
+        for img in u['top'].iter(q('img')):
+            for k in ('width', 'height'):
+                if img.get(k) is not None and not re.fullmatch(r'\d+', img.get(k).strip()):
+                    del img.attrib[k]
     by_orig = defaultdict(list)
     id_index = {}
     id_owner = defaultdict(set)
