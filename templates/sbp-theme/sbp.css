@@ -8,7 +8,7 @@ html{text-autospace:normal;text-spacing-trim:normal}
 section > header{margin:2rem 0 2.5rem;padding-bottom:1.25rem;border-bottom:2px solid var(--accent)}
 header h1 .sbp-num{display:block;font-size:1rem;color:var(--accent);letter-spacing:.08em;margin-bottom:.5rem;font-weight:600}
 .sbp-num{font-variant-numeric:tabular-nums}
-h2 .sbp-num,h3 .sbp-num{margin-right:.35em}
+h1 .sbp-num,h2 .sbp-num,h3 .sbp-num{margin-right:.35em}
 .sbp-byline{margin:.2rem 0;font-family:var(--sans);font-size:.95rem;text-align:left}
 .sbp-byline b{font-weight:600}
 section > p.sbp-byline{color:var(--accent)}
