@@ -1700,6 +1700,35 @@ def tidy_breaks(top):
             STATS['unwrapped']['无分隔意义的 hr'] += 1
 
 
+# Front and back matter recognised by the whole heading when neither the source nor a [[doc]] rule types the
+# document (SBP_RETRO 2026-12-15: every book used to repeat these rules in its map).
+DEFAULT_DOC_HEADINGS = [
+    (r'版权(信息|页)|Copyright', 'copyright-page'),
+    (r'献词|题献|Dedication', 'dedication'),
+    (r'序|序言|序一|序二|代序|推荐序|Foreword', 'foreword'),
+    (r'前言|自序|Preface', 'preface'),
+    (r'引言|导言|绪论|Introduction', 'introduction'),
+    (r'后记|跋|Afterword', 'afterword'),
+    (r'尾声|Epilogue', 'epilogue'),
+    (r'楔子|序章|Prologue', 'prologue'),
+    (r'致谢|鸣谢|图片来源|图片版权|Acknowledg(e)?ments|Picture Credits|Image Credits', 'acknowledgments'),
+    (r'撰稿人|作者简介|译者简介|关于作者|Contributors|About the Authors?', 'contributors'),
+    (r'术语表|词汇表|Glossary', 'glossary'),
+    (r'参考文献|参考书目|Bibliography|References', 'bibliography'),
+    (r'索引|Index', 'index'),
+    (r'附录(\s*[A-Z0-9一二三四五六七八九十]+)?(\s.*)?|Appendix(\s+[A-Z0-9]+)?(\b.*)?', 'appendix'),
+]
+
+
+def default_doc_type(top):
+    h = L.Linter.own_heading(top)
+    text = re.sub(r'\s+', ' ', text_of(h)).strip() if h is not None else ''
+    for pat, t in DEFAULT_DOC_HEADINGS:
+        if text and re.fullmatch(pat, text, re.I):
+            return t
+    return None
+
+
 def finish_unit(unit, doc_rule, default_type):
     top = unit['top']
     tidy_breaks(top)
@@ -1710,7 +1739,7 @@ def finish_unit(unit, doc_rule, default_type):
     if doc_rule.get('type'):
         types = [doc_rule['type']]
     if not types:
-        types = [default_type]
+        types = [default_doc_type(top) or default_type]
     top.set(EP_TYPE, ' '.join(types))
     unit['type'] = types[0]
     renumber_headings(top)
