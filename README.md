@@ -78,7 +78,7 @@ SBP_EPUBCHECK=/path/to/epubcheck.jar python tools/sbp_build.py work/my-book/sour
 
 | 目录 | 内容 |
 | --- | --- |
-| [`spec/SBP_SPEC.md`](spec/SBP_SPEC.md) | 规范 v0.6.1：源目录、白名单、语义词表、结构、注释、中文排版层、来源遗留与转换复核、原样保留区、书目元数据、60 条编号规则 |
+| [`spec/SBP_SPEC.md`](spec/SBP_SPEC.md) | 规范 v0.6.2：源目录、白名单、语义词表、结构、注释、中文排版层、来源遗留与转换复核、原样保留区、书目元数据、60 条编号规则 |
 | [`spec/RATIONALE.md`](spec/RATIONALE.md) | 设计理由、决策记录、相关工作、试点结果 |
 | [`spec/PIPELINE.md`](spec/PIPELINE.md) | 转换、检查、构建工具与映射表格式 |
 | [`tools/`](tools/) | `sbp_lint.py` 检查；`sbp_from_epub.py` 转换；`sbp_build.py` 构建 HTML 与 EPUB；`sbp_convert.py` 转换库；`sbp_cover.py` 封面 |
