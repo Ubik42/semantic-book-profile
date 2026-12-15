@@ -29,7 +29,7 @@ th,td{border:1px solid var(--line);padding:.3em .7em;text-align:left;vertical-al
 th{font-family:var(--sans);font-weight:600}
 
 /* 图注 */
-figcaption .sbp-label{color:var(--accent);font-weight:700;margin-right:.3em}
+:is(figcaption,caption) .sbp-label{color:var(--accent);font-weight:700;margin-right:.3em}
 
 /* 注释 */
 aside[epub\:type~="footnote"],aside[epub\:type~="endnote"]{margin:1.5em 0;padding-top:.6em;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}

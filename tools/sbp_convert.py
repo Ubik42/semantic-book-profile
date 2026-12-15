@@ -217,8 +217,11 @@ def matches(rule, el, name, orig):
         tag, _, cls = rule['parent'].partition('.')
         if p is None or local(p) != tag or (cls and (orig.get(p) or '') != cls):
             return False
-    if 'contains' in rule and el.find(f".//{q(rule['contains'])}") is None:
-        return False
+    if 'contains' in rule:  # tag, or tag.class (source class, as in parent)
+        tag, _, cls = rule['contains'].partition('.')
+        if not any(cls in (orig.get(d) or '').split() for d in el.iter(q(tag)) if d is not el) if cls \
+                else el.find(f".//{q(tag)}") is None:
+            return False
     if 'not_contains' in rule and el.find(f".//{q(rule['not_contains'])}") is not None:
         return False
     if 'text' in rule and not re.search(rule['text'], text_of(el)):
@@ -373,6 +376,13 @@ def _apply_rules(elements, rules, name, orig, redo):
                     lab = etree.SubElement(cap, q('span'))
                     lab.set('class', 'sbp-label')
                     lab.text = text_of(el)
+                    kids = [c for c in el if isinstance(c.tag, str)]
+                    if kids and not (el.text or '').strip():
+                        # label and title in one paragraph (<span>TABLE 3.1</span> Door schedule): split them
+                        full, head = text_of(el), text_of(kids[0])
+                        rest = full[full.find(head) + len(head):].strip() if head.strip() else ''
+                        if rest:
+                            lab.text, lab.tail = head.strip(), ' ' + rest
                     if extra is not None:
                         lab.tail = text_of(extra)
                         drop(extra)
@@ -756,13 +766,22 @@ def infer_notes(body):
     for n in [el for el in body.iter() if isinstance(el.tag, str) and set(L.types(el)) & L.NOTE_TYPES]:
         if not n.get('id'):  # id on an empty anchor inside the note: move it to the note itself
             inner = next((d for d in n.iter() if d is not n and isinstance(d.tag, str) and d.get('id')
-                          and not len(d) and not (d.text or '').strip()), None)
-            if inner is not None:
+                          and not len(d) and not (d.text or '').strip() and 'pagebreak' not in L.types(d)), None)
+            kids = [c for c in n if isinstance(c.tag, str) and 'pagebreak' not in L.types(c)]
+            first = kids[0] if kids else None
+            if first is not None and first.get('id') and local(first) in ('a', 'span') and not len(first) \
+                    and re.fullmatch(r'\s*\[?\d+[a-z]?\]?[.)]?\s*', first.text or '') and not (n.text or '').strip():
+                # the note number as a link back to the text (CRC/T&F: <a href="#ref" id="note">1. </a>):
+                # the id goes to the note, the number is dropped (the endnotes list numbers the notes)
+                n.set('id', first.get('id'))
+                n.text = (first.tail or '').lstrip()
+                n.remove(first)
+                STATS['renamed']['注释 id 上移（删除注号回链）'] += 1
+            elif inner is not None:
                 n.set('id', inner.get('id'))
                 drop(inner)
                 STATS['renamed']['注释 id 上移'] += 1
             else:  # the whole note text wrapped in one element carrying the id (often a link back to the text)
-                kids = [c for c in n if isinstance(c.tag, str)]
                 if len(kids) == 1 and kids[0].get('id') and local(kids[0]) in ('a', 'span') \
                         and not (n.text or '').strip() and not (kids[0].tail or '').strip():
                     n.set('id', kids[0].get('id'))
@@ -1760,8 +1779,54 @@ def collect_endnotes(kept):
     sec.set(EP_TYPE, 'endnotes')
     h = etree.SubElement(sec, q('h1'))
     h.text = '注释' if lang.startswith('zh') else 'Notes'
-    ol = etree.SubElement(sec, q('ol'))
-    for u, aside in found:
+    # Notes numbered per list in the source (each chapter, and each guest section with its own notes,
+    # restarts at 1): one subsection and list per run of consecutive notes, headed by the document's
+    # title (a later run in the same document adds the title of the section it sits in), so the list
+    # numbers match the note marks.
+    def run_start(aside):
+        prev = aside.getprevious()
+        while prev is not None and (not isinstance(prev.tag, str) or 'pagebreak' in L.types(prev)):
+            prev = prev.getprevious()
+        return prev is None or local(prev) != 'aside' or 'endnote' not in L.types(prev)
+
+    starts = [run_start(a) for _, a in found]
+    grouped = sum(starts) > 1
+    ol, current = None, None
+    for (u, aside), start in zip(found, starts):
+        if ol is None or (grouped and (start or u is not current)):
+            parent = sec
+            if grouped:
+                parent = etree.SubElement(sec, q('section'))
+                h2 = etree.SubElement(parent, q('h2'))
+                h0 = L.Linter.own_heading(u['top'])
+                if h0 is not None:  # the chapter heading's content, number span included (the theme spaces it)
+                    h0 = etree.fromstring(etree.tostring(h0, with_tail=False))
+                    for d in list(h0.iter()):
+                        if d is not h0 and isinstance(d.tag, str) and ('pagebreak' in L.types(d) or local(d) == 'a'):
+                            unwrap(d) if local(d) == 'a' and 'noteref' not in L.types(d) else drop(d)
+                    for k in list(h0.attrib):
+                        del h0.attrib[k]
+                    for d in h0.iter():
+                        d.attrib.pop('id', None)
+                    h2.text = (h0.text or '').lstrip()
+                    for c in list(h0):
+                        h2.append(c)
+                    if len(h2):
+                        h2[-1].tail = (h2[-1].tail or '').rstrip()
+                    else:
+                        h2.text = h2.text.rstrip()
+                else:
+                    h2.text = u.get('title') or heading_of(u['top']) or u['orig']
+                if u is current:
+                    host = next((s for s in aside.iterancestors(q('section'))
+                                 if L.Linter.own_heading(s) is not None and s is not u['top']), None)
+                    if host is not None:
+                        extra = '：' + text_of(L.Linter.own_heading(host)).strip()
+                        if len(h2):
+                            h2[-1].tail = (h2[-1].tail or '') + extra
+                        else:
+                            h2.text += extra
+            ol, current = etree.SubElement(parent, q('ol')), u
         li = etree.SubElement(ol, q('li'))
         li.set(EP_TYPE, 'endnote')
         if aside.get('id'):
@@ -1771,7 +1836,8 @@ def collect_endnotes(kept):
             li.append(c)
         drop(aside)
         STATS['endnotes_collected'] += 1
-    unit = {'orig': found[0][0]['orig'], 'top': sec, 'lang': lang, 'body_type': ['backmatter'],
+    # its own source name: a name taken from the first note's document would collide with that document
+    unit = {'orig': posixpath.join(posixpath.dirname(found[0][0]['orig']), 'endnotes.xhtml'), 'top': sec, 'lang': lang, 'body_type': ['backmatter'],
             'type': 'endnotes', 'heading': h.text, 'heading_full': h.text, 'title': h.text, 'order': 99_999}
     return unit
 

@@ -103,7 +103,7 @@ keep_empty = true
 | `src` | 图片 `src` 的正则（不分大小写），用于同一 class 下不同的小图 |
 | `parent` | 父元素 `tag` 或 `tag.class串`（按原 class 匹配） |
 | `file` | 源文件路径 glob |
-| `only_child`、`contains`、`not_contains` | 只含某个子元素；含有某种后代；不含某种后代 |
+| `only_child`、`contains`、`not_contains` | 只含某个子元素；含有某种后代（`contains` 可写 `标签.原 class`，如 `li.Biblio`）；不含某种后代 |
 | `text` | 元素文字的正则 |
 
 | 动作 | 含义 |
@@ -141,7 +141,7 @@ keep_empty = true
 
 - 删除：样式、脚本、`role`/`aria-*`、不在词表中的 class 与 `epub:type`、无语义包装、空段落、块级 `br`、段首全角空格缩进、只有图片的封面页与导航页。
 - 结构：补 `section` 层级；拆掉无标题的包装层；顶层有多个同级标题时拆成多个文档；文件中途断开的章节并回上一篇；标题级别按嵌套深度重编；标题开头的编号包成 `span.sbp-num`。
-- 注释：推断丢失的 `noteref`，删除注释里的回链，把注释 id 上移到注释容器；全书的 `aside[endnote]` 集中成一个 `endnotes` 文档（`ol > li`）。
+- 注释：推断丢失的 `noteref`，删除注释里的回链，把注释 id 上移到注释容器；以注号为编号的回链（`<a id=…>1. </a>`）删去，id 移到注释上；全书的 `aside[endnote]` 集中成一个 `endnotes.xhtml` 文档（`ol > li`），原书每组连续的注释（一章或章内专栏）各成一节，以所属章标题为 `h2`，使列表序号与注号一致。
 - 页码：`pagebreak` 统一为带 `title` 的空 `span`，`title` 取印刷页码（`aria-label` 中“原书 N”也算）；PDF 页序降为普通锚点，保留链接目标。正文里指向原书页码的引用（“见第 72 页”）链接到对应锚点；书中没有该页锚点的引用保持纯文字。
 - 段落：合并在原书换页处切断的段落（句中结束 + 页码锚点 + 下一段）。
 - 图片与图注：删除 `alt` 中的制作信息（“PDF第32页”）；有图注的图，占位 `alt`（“原书插图”）改为空；图注、表题开头的标签（“例2—1”“图 1.1”）包成 `span.sbp-label`。

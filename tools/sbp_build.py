@@ -171,6 +171,10 @@ def build_html(src, meta, book, docs, out, front):
             href = a.get('href') or ''
             if '.xhtml' in href and not re.match(r'^[a-z]+:', href):
                 a.set('href', href.replace('.xhtml', '.html'))
+        for el in top.iter(q('i')):  # Latin-only italics (titles, foreign words) stay italic; CJK ones use sans
+            text = ''.join(el.itertext())
+            if text.strip() and not re.search(r'[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]', text):
+                el.set('class', ((el.get('class') or '') + ' latin').strip())
         for img in top.iter(q('img')):
             img.set('loading', 'lazy')
             img.set('decoding', 'async')

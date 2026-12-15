@@ -64,7 +64,7 @@ RULES = {
     'SBP-FIG-005': (1, 'warning', 'alt 是占位文字、书眉或页码，没有说明图的内容'),
     'SBP-LIST-001': (1, 'warning', 'ol 的条目文字开头又写了标号（编号重复）'),
     'SBP-LIST-002': (1, 'warning', '连续三个以上段落以顺序标号开头，疑似未写成列表'),
-    'SBP-LIST-003': (1, 'error', 'ol 或 ul 的直接子元素不是 li（XHTML 内容模型不允许）'),
+    'SBP-LIST-003': (1, 'error', 'ol 或 ul 的直接子元素不是 li，或 li 不在 ol/ul 中（XHTML 内容模型不允许）'),
     'SBP-NOTE-001': (1, 'error', '注号不是 a，或指向的不是注释'),
     'SBP-NOTE-002': (1, 'error', '注释没有被任何注号引用'),
     'SBP-NOTE-003': (1, 'error', '注释中有指回正文的链接'),
@@ -348,6 +348,8 @@ class Linter:
                 if isinstance(c.tag, str) and local(c) not in ('li', 'script', 'template'):
                     self.add('SBP-LIST-003', name, c, detail=f'{tag} > {local(c)}')
                     break
+        if tag == 'li' and (el.getparent() is None or local(el.getparent()) not in ('ol', 'ul', 'menu')):
+            self.add('SBP-LIST-003', name, el, detail=f'{local(el.getparent()) if el.getparent() is not None else "?"} > li')
         if tag == 'li' and el.getparent() is not None and local(el.getparent()) == 'ol' \
                 and 'sbp-labeled' not in (el.getparent().get('class') or '').split() \
                 and 'endnotes' != self.doc_type.get(name) and LIST_LABEL.match(el.text or ''):

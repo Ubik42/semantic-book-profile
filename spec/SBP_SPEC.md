@@ -1,4 +1,4 @@
-# 严格语义书籍规范（SBP）v0.6
+# 严格语义书籍规范（SBP）v0.6.2
 
 > 状态：工作草案。设计理由见 [RATIONALE](RATIONALE.md)；转换、检查与构建工具见 [PIPELINE](PIPELINE.md)。检查工具 `tools/sbp_lint.py` 的 `--list-rules` 输出与第 10 节一致。
 >
@@ -168,7 +168,7 @@ reason = "原书正文讨论“返回正文”按钮"
 
 - 注号：`a[epub:type=noteref]`，`href` 指向本文档或 `endnotes` 文档中的注释。
 - 脚注：`aside[epub:type=footnote]`，放在注号所在段落附近。
-- 尾注：集中在 `section[epub:type=endnotes]` 文档中，写成 `ol > li[epub:type=endnote]`。`aside[epub:type=endnote]` 不再使用（对应的 DPUB 角色 `doc-endnote` 已废弃）。
+- 尾注：集中在 `section[epub:type=endnotes]` 文档中，写成 `ol > li[epub:type=endnote]`。`aside[epub:type=endnote]` 不再使用（对应的 DPUB 角色 `doc-endnote` 已废弃）。原书注号按章（或按章内专栏）各自从 1 起编时，每组注释写成 endnotes 文档内的一个 `section`，以所属章的标题（含章号）为 `h2`，专栏的注释在 `h2` 后接专栏标题；每组一个 `ol`，使列表序号与注号一致。
 - 每条注释至少被一个注号引用。原书注号丢失、只能推断位置时，注号加 `sbp-inferred`（9.3）。
 - 注释内容可以以原注号开头（纯文本、`sup` 或 `span.sbp-num`），不得有指回正文的链接。
 - 页码锚点：空的 `span[epub:type=pagebreak]`，带 `id` 和 `title`，正文中不可见。`title` 只能是印刷页码（`37`、`xv`、`A-3`）；扫描件的 PDF 页序不是页码，不得写成 `pagebreak`，需要保留链接目标时写成普通的 `span[id]`。
@@ -297,7 +297,7 @@ basis = "原书 PDF 第 12 页篇名页"   # 对照来源
 | SBP-FIG-005 | 1 | warning | alt 是占位文字、书眉或页码，没有说明图的内容 |
 | SBP-LIST-001 | 1 | warning | ol 的条目文字开头又写了标号（编号重复） |
 | SBP-LIST-002 | 1 | warning | 连续三个以上段落以顺序标号开头，疑似未写成列表 |
-| SBP-LIST-003 | 1 | error | ol 或 ul 的直接子元素不是 li（XHTML 内容模型不允许） |
+| SBP-LIST-003 | 1 | error | ol 或 ul 的直接子元素不是 li，或 li 不在 ol/ul 中（XHTML 内容模型不允许） |
 | SBP-NOTE-001 | 1 | error | 注号不是 a，或指向的不是注释 |
 | SBP-NOTE-002 | 1 | error | 注释没有被任何注号引用 |
 | SBP-NOTE-003 | 1 | error | 注释中有指回正文的链接 |
@@ -336,6 +336,7 @@ basis = "原书 PDF 第 12 页篇名页"   # 对照来源
 
 ## 12. 修订记录
 
+- v0.6.2（2026-12-15）：根据《关卡设计的建筑学方法》修订。尾注按原书注号分组（第 7 节）；SBP-LIST-003 同时检查 li 不在 ol/ul 中的情况（规则数不变）。
 - v0.6.1（2026-11-29）：书目元数据。book.toml 增加 `edition`、`series`、`series_index`、`category`、`subjects`、`description`、`cover`、`original_date`；`date` 明确为本版出版时间；构建器写入 OPF 与 HTML 首页；新增 SBP-PKG-008、009（共 60 条）。
 - v0.6（2026-11-29）：根据 14 本书的转换结果修订。新增原样保留区（8.1，`sbp-verbatim`，`copyright-page` 全文）；新增列表规则（6.1，`sbp-labeled`）；`alt` 不得用占位文字和书眉，有图注时可以为空；新增结构修正记录（9.2 `kind = "structure"`）和原件不可变规则（9.5）；成对括号同宽，`code` 外的代码片段改为 `code`；内容模型与空 `class` 检查；新增 7 条规则（共 58 条）。
 - v0.5（2026-11-28）：根据 8 本书的试用结果修订。新增第 9 节（转换复核、修正记录、推断、来源遗留）；尾注改为 `endnotes` 文档内的 `ol > li`；`pagebreak` 只写印刷页码；`alt`/`title` 不得含制作信息；行间公式写 `display="block"`；词表增加 `practice`、`practices`、`learning-objectives`、`summary`、`sbp-keypoint`、`sbp-terms`、`sbp-signature`、`sbp-inferred` 与 `code` 的 `language-*`；中文规则跳过标了外文 `lang` 的片段；新增 10 条规则（共 51 条）。
