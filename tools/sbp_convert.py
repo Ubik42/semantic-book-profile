@@ -1765,7 +1765,7 @@ def finish_unit(unit, doc_rule, default_type):
     if doc_rule.get('lang'):
         unit['lang'] = doc_rule['lang']
     unit['heading'] = heading_of(top)
-    unit['title'] = doc_rule.get('title') or unit['heading'] or unit['type']
+    unit['title'] = doc_rule.get('title') or unit['heading'] or L.DOC_TYPE_TITLES.get(unit['type'], unit['type'])
 
 
 def collect_endnotes(kept):

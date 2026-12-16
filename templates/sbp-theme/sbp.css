@@ -55,7 +55,8 @@ section[epub\:type~="index"] li{break-inside:avoid}
 .sbp-indent-3{padding-left:4.5em}
 
 /* 书名页、副标题 */
-[epub\:type~="subtitle"]{font-family:var(--sans);font-size:1.05em;margin:.2em 0}
+[epub\:type~="subtitle"]{font-family:var(--sans);font-size:1.05em;margin:.2em 0;color:var(--muted);text-indent:0}
+section > p[epub\:type~="subtitle"] + p:not([epub\:type~="subtitle"]){margin-top:1.6em}
 .home-titlepage{text-align:center;margin-bottom:2rem}
 .home-titlepage figure img{max-height:60vh;width:auto}
 .home-cover{margin:0 0 1.5rem}
@@ -81,3 +82,21 @@ html:lang(en){--serif:Georgia,"Noto Serif","Times New Roman",serif;--sans:"Segoe
 html:lang(en) p{hyphens:auto}
 @media (max-width:600px){html:lang(en) p{text-align:left}}  /* 窄屏两端对齐会拉出大词距 */
 section[epub\:type~="copyright-page"] p{text-align:left}
+
+/* 章首：没有 header 的章名下加一道短色条，与正文拉开距离 */
+section > h1{margin:1.5rem 0 1.4rem}
+section > h1::after{content:"";display:block;width:2.4rem;height:3px;margin-top:.6rem;background:var(--accent);border-radius:2px}
+section[epub\:type~="part"] > h1{text-align:center;font-size:2rem;margin:3rem 0 2rem}
+section[epub\:type~="part"] > h1::after{margin:.8rem auto 0}
+section[epub\:type~="part"] img{max-height:75vh;width:auto}
+section[epub\:type~="part"] figure,section[epub\:type~="part"] p:has(> img){text-align:center}
+
+/* 中文正文：段首缩进两字（列表、引文、专栏、图注等不缩进，它们的段落不是 section 的直接子元素） */
+:root:lang(zh) section > p:not([class]):not([epub\:type]){text-indent:2em}
+
+/* 题词：右移、无边线、略小 */
+blockquote[epub\:type~="epigraph"]{margin:1.5em 0 2.2em 18%;padding:0;border-left:0;font-size:.95em;color:var(--muted)}
+blockquote[epub\:type~="epigraph"] p{text-indent:0;text-align:left;margin:.3em 0}
+blockquote[epub\:type~="epigraph"] .sbp-signature{text-align:right;font-size:.95em}
+section[epub\:type~="epigraph"]{margin:3rem 6% 0;font-size:.97em;color:var(--muted)}
+section[epub\:type~="epigraph"] > p:only-of-type{text-indent:0;text-align:center}

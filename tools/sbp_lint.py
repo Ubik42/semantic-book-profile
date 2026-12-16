@@ -105,6 +105,15 @@ SBP_CLASSES = {'sbp-num', 'sbp-label', 'sbp-byline', 'sbp-affiliation', 'sbp-ver
                'sbp-indent-1', 'sbp-indent-2', 'sbp-indent-3', 'sbp-keypoint', 'sbp-terms', 'sbp-signature', 'sbp-inferred',
                'sbp-verbatim', 'sbp-labeled'}
 CODE_LANG = re.compile(r'^language-[a-z0-9+#-]+$')
+# title of a document that has no heading of its own (<title>, TOC, pager)
+DOC_TYPE_TITLES = {
+    'copyright-page': '版权信息', 'dedication': '献词', 'epigraph': '题记', 'foreword': '序', 'preface': '前言',
+    'introduction': '引言', 'prologue': '序章', 'epilogue': '尾声', 'afterword': '后记', 'acknowledgments': '致谢',
+    'contributors': '作者简介', 'glossary': '术语表', 'bibliography': '参考文献', 'index': '索引',
+    'endnotes': '注释', 'appendix': '附录', 'titlepage': '书名页', 'halftitlepage': '书名页', 'colophon': '版本说明',
+    'part': '部', 'chapter': '章',
+}
+
 DOC_TYPES = {'titlepage', 'halftitlepage', 'copyright-page', 'dedication', 'epigraph', 'foreword', 'preface',
              'introduction', 'prologue', 'acknowledgments', 'contributors', 'part', 'chapter', 'conclusion',
              'epilogue', 'afterword', 'appendix', 'glossary', 'bibliography', 'endnotes', 'index', 'colophon'}

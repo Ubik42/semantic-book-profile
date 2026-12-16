@@ -70,8 +70,11 @@ def load(src):
     for fn in book['spine']:
         tree = etree.parse(str(src / fn))
         top = tree.find(f'{q("body")}/{q("section")}')
-        docs.append({'file': fn, 'tree': tree, 'top': top, 'type': (L.types(top) or ['chapter'])[0],
-                     'title': tree.findtext(f'.//{q("title")}') or fn})
+        kind = (L.types(top) or ['chapter'])[0]
+        title = (tree.findtext(f'.//{q("title")}') or '').strip()
+        if not title or title == kind or title == fn:  # sources made before the converter named untitled documents
+            title = L.DOC_TYPE_TITLES.get(kind, title or fn)
+        docs.append({'file': fn, 'tree': tree, 'top': top, 'type': kind, 'title': title})
     return meta, book, docs
 
 
@@ -139,7 +142,8 @@ def default_front(book, docs):
     rows = [f'<p class="meta">{html.escape(creators)}</p>'] if creators else []
     for k, lab in (('edition', '版次'), ('date', '出版时间'), ('original_date', '原书出版'), ('publisher', '出版'), ('series', '丛书'), ('source', '来源')):
         if book.get(k):
-            rows.append(f'<p class="meta">{lab}：{html.escape(str(book[k]))}</p>')
+            cls = 'meta source' if k == 'source' else 'meta'
+            rows.append(f'<p class="{cls}">{lab}：{html.escape(str(book[k]))}</p>')
     if book.get('description'):
         rows.append(f'<p class="home-description">{html.escape(book["description"])}</p>')
     cover = (f'<p class="home-cover"><img src="{cover_name(book)}" alt="{html.escape(book["title"])} 封面"/></p>'
@@ -171,7 +175,7 @@ def build_html(src, meta, book, docs, out, front):
             href = a.get('href') or ''
             if '.xhtml' in href and not re.match(r'^[a-z]+:', href):
                 a.set('href', href.replace('.xhtml', '.html'))
-        for el in top.iter(q('i')):  # Latin-only italics (titles, foreign words) stay italic; CJK ones use sans
+        for el in top.iter(q('i'), q('em')):  # Latin-only italics (titles, foreign words) stay italic; CJK ones use sans
             text = ''.join(el.itertext())
             if text.strip() and not re.search(r'[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]', text):
                 el.set('class', ((el.get('class') or '') + ' latin').strip())
