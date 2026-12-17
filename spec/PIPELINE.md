@@ -46,7 +46,7 @@ extensions = { "x-mix-keypoint" = "要点句" }
 [options]
 split_br = true          # 含 br 的段落：≥3 个短行转列表，否则每行一段
 bullets_to_list = true   # 以 · • - 开头的连续段落转 ul
-numbered_to_list = true  # 连续编号段落（1. 2. 3.、（1）（2）、(a)(b)，依次加一）转 ol；在 split_br 之后执行，分页锚点放进前一条目
+numbered_to_list = true  # 连续编号段落（1. 2. 3.、（1）（2）、(a)(b)，依次加一）转 ol；在 split_br 之后执行，分页锚点放进前一条目；拆掉外层 div 后再执行一次（各项原在不同 div 时）
 merge_split_paragraphs = true   # 默认开启：合并在原书换页处切断的段落
 code_pattern = '[A-Za-z_]\w*\([^()\s]*\)'   # 正文中以纯文字写出的代码：包成 code，标点保持半角
 page_refs = true         # 默认开启：正文“见第 N 页”“第 N、M 页”“第 N–M 页”链接到印刷页码锚点 page-N（书中有该锚点时）；标题、链接内文字和属性不处理，“第1册第N页”这类指向别卷的不链接；链接数记入 convert-report 的 page_ref_links
@@ -111,6 +111,9 @@ keep_empty = true
 | `rename`、`set_class`、`set_type` | 改元素名、SBP 类名、`epub:type`（`""` 表示删除） |
 | `unwrap`、`drop`、`drop_until` | 去掉外层；删除；删除到文字匹配某正则的兄弟元素为止 |
 | `flatten` | 只保留纯文本 |
+| `set_attr` | 写属性（表），例如被正文隔开的单项 `ol` 续号：`set_attr = { start = 2 }` |
+| `anchor_from`、`anchor_prefix` | 词条段：取其中某元素（`span[@lang='en']`）的文字生成锚点 `id`（前缀加小写连字符形式）；全书同名只设第一个 |
+| `link_title` | 交叉引用：把元素改成 `a`，`href` 指向 `#` + 前缀 + `title` 的锚点形式（与 `anchor_from` 配对），删去 `title`；目标不存在时链接去掉、保留文字 |
 | `sub`、`sub_prefix`、`sub_suffix` | 元素内文字替换；裁掉开头或结尾 |
 | `split_br` | 按 br 拆成多段 |
 | `break_before` | 在元素前插入场景分隔 `hr`（原书只用段前留白表示分隔时；前面已是 `hr` 或章标题时不插） |

@@ -230,6 +230,11 @@ def matches(rule, el, name, orig):
 
 
 RUN_MARK = 'data-sbp-run'  # temporary: marks a wrap_run container while the rules run
+ANCHORS = set()  # ids set by anchor_from, book-wide: a duplicate headword keeps only its first target
+
+
+def anchor_id(prefix, text):
+    return prefix + re.sub(r'[^a-z0-9]+', '-', (text or '').lower()).strip('-')
 
 
 def apply_map(body, rules, name):
@@ -273,6 +278,21 @@ def _apply_rules(elements, rules, name, orig, redo):
                 for im in ([el] if local(el) == 'img' else list(el.iter(q('img')))):
                     im.set('alt', r['set_alt'])
                     STATS['rules'][f'{i}:set_alt'] += 1
+            for k, v in (r.get('set_attr') or {}).items():  # e.g. ol start where one list is split by text
+                el.set(k, str(v))
+            if r.get('anchor_from'):  # entry target: id from a descendant's text, e.g. span[@lang='en']
+                tag, _, pred = r['anchor_from'].partition('[')
+                key = el.find(f".//{q(tag)}[{pred}" if pred else f".//{q(tag)}")
+                aid = anchor_id(r.get('anchor_prefix', 'x-'), text_of(key)) if key is not None else None
+                if aid and aid not in ANCHORS and not el.get('id'):
+                    el.set('id', aid)
+                    ANCHORS.add(aid)
+                    STATS['rules'][f'{i}:anchor'] += 1
+            if 'link_title' in r and el.get('title'):  # cross-reference: title names the target entry
+                el.tag = q('a')
+                el.set('href', '#' + anchor_id(r['link_title'], el.get('title')))
+                del el.attrib['title']
+                STATS['rules'][f'{i}:link'] += 1
             if r.get('sub'):
                 rx, rep = re.compile(r['sub'][0]), r['sub'][1]
                 for d in el.iter():
@@ -1042,6 +1062,13 @@ def bullets_to_list(body):
 NUMBERED = re.compile(r'^\s*(?:[（(]\s*([0-9]{1,2}|[a-z])\s*[）)]|([0-9]{1,2})\s*[.．](?![0-9])\s*(?=\S))')
 
 
+def numbered_match(p):
+    """NUMBERED on the paragraph's whole text, as long as the marker itself is in p.text
+    (number_list strips it there); the item text may start in a child, e.g. a link."""
+    m = NUMBERED.match(text_of(p))
+    return m if m and (p.text or '').lstrip().startswith(m.group(0).strip()) else None
+
+
 def numbered_value(m):
     tok = m.group(1) or m.group(2)
     return (('d', int(tok)) if tok.isdigit() else ('a', ord(tok) - 96)), bool(m.group(1))
@@ -1056,7 +1083,7 @@ def numbered_to_list(body):
             continue
         run, last = [], None
         for c in list(parent) + [None]:
-            m = NUMBERED.match(c.text or '') if c is not None and isinstance(c.tag, str) and local(c) == 'p'                 and not c.get('data-sbp-list') else None
+            m = numbered_match(c) if c is not None and isinstance(c.tag, str) and local(c) == 'p'                 and not c.get('data-sbp-list') else None
             v = numbered_value(m) if m else None   # ((kind, number), parenthesised)
             if v and (last is None and v[0][1] == 1 or last is not None and v[1] == last[1]
                       and v[0][0] == last[0][0] and v[0][1] == last[0][1] + 1):
@@ -1680,6 +1707,8 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
                          and fnmatch.fnmatch(orig, d['file'])), None)
     normalize(body, top, doc_type)
     build_lists(body)  # after normalize: bare wrapper divs between the items are gone
+    if opts.get('numbered_to_list'):  # again: items that sat in separate wrapper divs are siblings now
+        numbered_to_list(body)
     if conf.get('options', {}).get('merge_split_paragraphs', True):
         merge_split_paragraphs(body)
     number_headings(top)
