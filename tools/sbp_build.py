@@ -170,6 +170,7 @@ def build_html(src, meta, book, docs, out, front):
     for d in docs:
         top = etree.fromstring(etree.tostring(d['top']))
         add_roles(top)
+        mark_latin_apostrophes(top, book.get('language', 'zh-CN'))
         heads = [{'id': i, 'text': t} for lvl, i, t in heading_index(top) if lvl == 1]
         for a in top.iter(q('a')):
             href = a.get('href') or ''
@@ -221,6 +222,43 @@ def insert_autospace(top):
                 sp = etree.Element(q('span'))
                 sp.set('class', 'sbp-autospace')
                 sp.text = ' '
+                sp.tail = piece
+                anchor_parent.insert(anchor_index + k, sp)
+                count += 1
+    return count
+
+
+LATIN_APOS = re.compile(r'(?<=[A-Za-z])’(?=[A-Za-z])')
+
+
+def mark_latin_apostrophes(top, default_lang=''):
+    """Wrap ’ between Latin letters (Martin’s, you’re) in zh text with span.sbp-latin.
+    CJK fonts draw ’ full-width; a Latin font for the whole run would also narrow Chinese “” ‘’."""
+    def skip(el):
+        return any(L.local(a) in L.TEXT_EXCLUDE or L.ns(a) in L.FOREIGN_NS for a in [el, *el.iterancestors()])
+
+    def zh(el):
+        return (L.Linter.lang(el) or default_lang.lower()).startswith('zh')
+
+    count = 0
+    for el in list(top.iter()):
+        if not isinstance(el.tag, str) or skip(el):
+            continue
+        for attr in ('text', 'tail'):
+            if attr == 'text' and not zh(el):
+                continue
+            if attr == 'tail' and (el is top or skip(el.getparent()) or not zh(el.getparent())):
+                continue
+            s = getattr(el, attr)
+            if not s or not LATIN_APOS.search(s):
+                continue
+            parts = LATIN_APOS.split(s)
+            setattr(el, attr, parts[0])
+            anchor_parent, anchor_index = (el, 0) if attr == 'text' else (el.getparent(), el.getparent().index(el) + 1)
+            for k, piece in enumerate(parts[1:]):
+                sp = etree.Element(q('span'))
+                sp.set('class', 'sbp-latin')
+                sp.text = '’'
                 sp.tail = piece
                 anchor_parent.insert(anchor_index + k, sp)
                 count += 1
@@ -359,6 +397,7 @@ def build_epub(src, meta, book, docs, out_file):
         heads = heading_index(top)
         if lang.startswith('zh') or tree.get('lang', '').startswith('zh'):
             spaces += insert_autospace(top)
+        mark_latin_apostrophes(top)
         head = tree.find(q('head'))
         link = etree.SubElement(head, q('link'))
         link.set('rel', 'stylesheet')

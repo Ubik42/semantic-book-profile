@@ -80,6 +80,9 @@ math[display="block"]{display:block;margin:.8em 0;overflow-x:auto}
 /* 西文书：西文字体优先（中文字体会把 ’ “ ” 排成全角，撑宽 I’m） */
 html:lang(en){--serif:Georgia,"Noto Serif","Times New Roman",serif;--sans:"Segoe UI","Helvetica Neue",Arial,sans-serif}
 html:lang(en) p{hyphens:auto}
+/* 中文书里的西文：标了 lang="en" 的元素换西文字体；构建器给中文段落里“字母’字母”的撇号包 span.sbp-latin */
+:where(:root:lang(zh) [lang|="en"]){--serif:Georgia,"Noto Serif","Times New Roman",serif;--sans:"Segoe UI","Helvetica Neue",Arial,sans-serif;font-family:var(--serif)}
+.sbp-latin{font-family:Georgia,"Times New Roman",serif}
 @media (max-width:600px){html:lang(en) p{text-align:left}}  /* 窄屏两端对齐会拉出大词距 */
 section[epub\:type~="copyright-page"] p{text-align:left}
 
