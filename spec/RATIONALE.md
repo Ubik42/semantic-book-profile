@@ -8,7 +8,7 @@
 
 - 名称：暂定 Semantic Book Profile（SBP）。中文名待定。
 - 版本规则：语义化版本。规则 ID 一经发布不复用。
-- 基础标准：EPUB 3.4（W3C CR，2026）、EPUB Accessibility 1.2、DPUB-ARIA 1.1、W3C clreq（中文排版需求）。
+- 基础标准：EPUB 3.4（W3C CR，2026）、EPUB Accessibility 1.2、DPUB-ARIA 1.1、W3C clreq（中文排版需求）、W3C TDMRep（权利声明）。参考但不依赖：EPUB Annotations 1.0（工作草案）。
 - 许可：规范文本 CC BY 4.0；工具代码 MIT。
 - 用词：MUST / SHOULD / MAY 按 RFC 2119 解释。每条规则带 ID，例如 `SBP-NOTE-003`。
 
@@ -37,27 +37,28 @@
 3. **可机器检查**：每条 MUST 规则都有对应的 lint 检查；无法自动检查的规则标为“人工/视觉复核”。
 4. **AI 生成、程序验证**：AI 负责结构识别和角色分类，确定性程序负责序列化和检查。
 5. **优雅降级**：阅读器不支持某项特性时，内容仍可正常阅读（例：弹出注释退化为尾注）。
-6. **可追溯**：每个内容单元可以回溯到原件位置（页码或原 XHTML 节点）。
+6. **可追溯**：文字修正、结构修正、推断和转换时的删除都有记录，并随书分发；有印刷页码的书，每个内容单元可以按页回溯到原件。
 7. **中文优先，多语言可扩展**：中文规则单独成层，其他语言可以加自己的排版层。
+8. **可由第三方验证**：一份 EPUB 是否符合 SBP，收到它的人用公开的规则和样例就能判断，不依赖制作方的工具（见 14.6）。
 
-## 3. 一致性等级
+## 3. 一致性：核心加模块
 
-| 等级 | 名称 | 要求 | 检查方式 |
-| --- | --- | --- | --- |
-| L0 | 合法 | epubcheck 零 fatal/error/warning | epubcheck |
-| L1 | 结构 | 元素白名单、语义词表、导航、注释模型 | SBP lint |
-| L2 | 排版 | 中文排版层规则 | SBP lint + 视觉复核 |
-| L3 | 无障碍 | EPUB Accessibility 1.2 + WCAG 2.2 AA | DAISY Ace + 人工 |
+| 模块 | 要求 | 检查方式 |
+| --- | --- | --- |
+| 核心 | XML 良构、epubcheck 零 fatal/error/warning；元素白名单、语义词表、导航、注释模型、来源遗留、SBP EPUB 的包结构 | epubcheck + SBP lint |
+| `zh` | 中文排版层规则 | SBP lint + 视觉复核 |
+| `a11y` | EPUB Accessibility 1.2 + WCAG 2.2 AA | SBP lint + DAISY Ace + 人工 |
+| `anchors` | 可寻址元素都有 `id`，发布后不改指 | SBP lint + 版本间比对 |
 
-一本书声明自己达到的最高等级，写入 OPF 元数据。
+一本书声明自己符合的模块，写入 `book.toml` 和 OPF 元数据。0.6 及以前用 L0–L3 四个递进的等级，改成模块的理由见 14.7。
 
 ## 4. 包结构
 
 - 源文件序列化：XHTML 语法的 HTML5（polyglot）。同一份文件既能被 XML 解析器读取，也是合法的 HTML5；EPUB 直接打包，HTML 阅读版直接套外壳。理由见 14.1。
-- 目录布局：`OEBPS/text/`、`styles/`、`images/`、`fonts/` 的固定位置。
+- 目录布局：源目录是平铺的内容文档加 `images/`；EPUB 中 OPF 与内容文档同目录，图片在 `images/`，声明与修正记录在 `META-INF/sbp/`。
 - 文件命名：小写 ASCII、连字符；禁止只靠大小写区分的文件名（来源：Windows 上 `Index.html` 与 `index.html` 冲突的实际案例）。
 - 一章一个内容文档；超长章节的拆分规则。
-- OPF 必填元数据：书名、作者、语言、出版信息、来源说明、SBP 版本与等级、无障碍元数据。
+- OPF 必填元数据：书名、作者、语言、出版信息、来源说明、SBP 版本与模块、无障碍元数据；有权利声明时写 `dc:rights` 与 TDMRep 属性。
 - 导航文档：层级来源（印刷目录优先，原生书签核对）、每个链接必须指向存在的锚点。
 - `page-list`：保留原书页码锚点，正文不可见。
 
@@ -66,9 +67,9 @@
 5.1 元素白名单
 - 列出允许的 HTML 元素；`div` 和 `span` 只在有语义属性时允许。
 - 禁止内联 `style`；禁止出版社遗留的表现型 class。
-- class 只能取自 SBP 词表（例 `sbp-epigraph`），或带书名前缀的扩展词（例 `x-adler-score`）。
+- class 只能取自 SBP 词表（例 `sbp-verse`），或带书名前缀的扩展词（例 `x-adler-score`）。有标准 `epub:type` 时用 `epub:type`，不用类名。
 
-5.2 内容角色表（草案）
+5.2 内容角色表（概览；现行词表以规范第 4 节和 11.1 为准）
 
 | 角色 | 标记 | `epub:type` | DPUB-ARIA |
 | --- | --- | --- | --- |
@@ -78,15 +79,16 @@
 | 诗 / 韵文 | `div.sbp-verse` > 每节一个 `p` > 每行一个 `span.sbp-line`，行间 `br` | — | — |
 | 小说对话 | 普通 `p`，不加标记 | — | — |
 | 剧本台词 | `div.sbp-drama` > `p.sbp-speech` > `b.sbp-speaker` + 台词；舞台说明 `p.sbp-direction` | — | — |
-| 专栏、提示、定义 | `aside` | `sidebar` / `tip` | `doc-tip` |
-| 例题与解答 | `section.sbp-example` | — | `doc-example` |
+| 专栏、提示、注意 | `aside` | `sidebar` / `tip` / `notice` | `doc-tip` / `doc-notice` |
+| 例题与解答 | `section`、`aside` 或 `div` | `example` | `doc-example` |
 | 图与图注 | `figure` + `figcaption` | — | — |
 | 表与表题 | `table` + `caption` | — | — |
 | 公式 | MathML；失败时保留 LaTeX 原文 | — | — |
 | 代码 | `pre` + `code` | — | — |
-| 注号 / 注释 | `a` + `aside` | `noteref` / `footnote` / `endnote` | `doc-noteref` / `doc-footnote` |
+| 注号 / 脚注 | `a` + `aside` | `noteref` / `footnote` | `doc-noteref` / `doc-footnote` |
+| 尾注 | `endnotes` 文档内的 `ol > li` | `endnote` | 文档为 `doc-endnotes`，条目不写角色 |
 | 术语表 | `dl` | `glossary` | `doc-glossary` |
-| 索引 | 嵌套 `ul` | `index` | `doc-index` |
+| 索引 | 嵌套 `ul`，条目用 `index-*` 类型 | `index` | `doc-index` |
 | 版权、前言、后记 | `section` | `copyright-page` / `preface` / `afterword` | 对应角色 |
 
 5.3 编号
@@ -101,7 +103,7 @@
 ## 6. 注释模型
 
 - 注号保留原形态（数字、符号、圈码）。
-- 弹出注释：`noteref` + `footnote`；阅读器不支持时，注释作为章末尾注正常显示。
+- 弹出注释：`noteref` + `footnote`；阅读器不支持时，注释在原位置正常显示。尾注集中在 `endnotes` 文档。
 - 禁止可见的反向链接。
 - 注释跨章引用、一注多引的处理规则。
 
@@ -146,7 +148,9 @@
 
 - 规则 ID、等级、严重程度、自动修复能力的字段定义。
 - 输出格式：人类可读报告 + JSON（供 AI 读取并自我修正）。
-- 组合：epubcheck（L0）+ sbp-lint（L1/L2）+ Ace（L3）。
+- 组合：epubcheck + sbp-lint（核心与各模块）+ Ace（`a11y`）。
+- 输入可以是源目录，也可以是 SBP EPUB。
+- 每条规则在 `tests/conformance/cases.toml` 中至少有一个样例；样例是“基准 + 文本替换 → 期望的规则 ID”，其他语言的实现可以直接使用。
 
 ## 11. 评测方法（论文部分）
 
@@ -163,12 +167,18 @@
 - DPUB-ARIA、EPUB Structural Semantics Vocabulary。
 - W3C clreq；Readium CSS。
 - TEI（学术文本编码，粒度更细，面向研究而非阅读）。
+- W3C TDMRep：文本与数据挖掘的权利保留声明，SBP 的 `[rights]` 按它写进 OPF。
+- W3C EPUB Annotations 1.0（工作草案）：批注的交换格式。SBP 不规定批注，只提供它需要的稳定地址（5.1）和规范文本（12.1）。
+- Readium Web Publication Manifest：EPUB 元数据的 JSON 表示。SBP EPUB 是合法的 EPUB 3，可以用 Readium 工具导出清单，SBP 不另设一套清单格式。
+- ISO/IEC 22424（EPUB/A，长期保存）：标准文本需要购买，本项目没有阅读，不声明与它的关系。
+- NISO BITS：XML 优先的学术图书标准，面向出版社的生产流程；SBP 面向已有电子书的整理与阅读，不采用。
 - bindery-cli、allmark 等确定性清洗工具。
 
 ## 13. 推广路线
 
-- 仓库结构：`spec/`、`lint/`、`themes/`、`pipeline/`、`examples/`。
-- 示范书：只用公版书，展示清洗前后对比。
+- 仓库结构：`spec/`（规范、词表、JSON Schema）、`tools/`、`templates/`、`examples/`、`tests/`。
+- 示例：只用公版或原创内容。现有一本原创的最小示例书；清洗前后对比的公版示范书待补。
+- 规范站：GitHub Pages 发布规范，每条规则有固定锚点。
 - 社区：中文电子书读者社区；W3C Publishing Maintenance WG 的 GitHub issue（CJK 语义与样式问题）；EPUB 3.5 的讨论。
 
 ## 14. 决策记录
@@ -193,6 +203,35 @@
 
 14.5 名称
 - Semantic Book Profile（SBP），中文名“严格语义书籍规范”。
+
+14.6 两个一致性对象：SBP 源与 SBP EPUB（v0.7）
+- 0.6 及以前只规定源目录，检查工具也只读源目录。拿到 EPUB 的人无法判断它是否符合 SBP，修正记录也不随 EPUB 分发。
+- v0.7 规定 EPUB 携带 SBP 声明和修正记录，并要求它能还原成源：去掉构建器生成的节点后与源逐节点相同。检查 EPUB 就是“还原，再用同一套规则检查”，不需要第二套规则。
+- 这个性质参照 Standard Ebooks 的“可重组”要求：成品必须能确定地变回一种更简单的形式。
+- 声明放在 `META-INF/sbp/`：这个目录里的文件不需要列入 OPF 清单，epubcheck 不报告，阅读器忽略。
+
+14.7 等级改为核心加模块（v0.7）
+- 原来的 L0 → L1 → L2 → L3 把中文排版放在无障碍之前，英文书或只做文本提取的使用者达不到 L2，也就无法声明 L3。这与原则 7“中文规则单独成层”矛盾。
+- 模块互相独立，各自声明。其他语言的排版层以新模块加入，不影响已有的声明。
+
+14.8 锚点：段落级 `id`，内容哈希生成（v0.7）
+- 引用、批注、检索结果都需要指向一段文字。位置型的地址（第几个段落、字符偏移）在内容修订后失效，所以用 `id`。
+- `id` 取规范文本的哈希，理由是很多书的 SBP 源会从原件重新转换；顺序编号在重新转换后会整体错位，哈希在文字不变时保持不变。
+- “发布后不改指”无法从单个版本检查，所以提供版本间比对工具，并在规范中写明这是人工复核的“必须”。
+- 段落级 `id` 让源文件变大，所以放在可选模块中。
+
+14.9 规范文本与内容单元（v0.7）
+- 同一本书，不同的提取程序对注号、页码锚点、注音、构建器插入的间距有不同处理，得到的文字不同，字符位置也对不上。规范给出唯一的算法，并保证从源和从 EPUB 得到相同的结果。
+- 内容单元带角色、章节路径和页码，程序可以按结构切分，不必按字数硬切。
+- 这是 SBP 面向读书程序的接口；EPUB 仍然是面向阅读器的接口。
+
+14.10 权利声明（v0.7）
+- 一本书能不能公开分发、能不能用于数据挖掘，原来只有 `privacy` 一个字段，且不进 EPUB。v0.7 改为 `[rights]`，并按 TDMRep 写进 OPF，让收到书的程序能读到。
+- SBP 只记录声明，不判断声明是否属实。
+
+14.11 源文件仍然只写 `epub:type`（v0.7 确认）
+- 面向辅助技术的标准词表是 DPUB-ARIA 的 `role`，`epub:type` 主要供阅读器使用。SBP 的做法是源文件写一种，另一种由构建器按固定映射生成，避免两处手写不一致；映射表写进规范（11.1）和 `vocab.json`。
+- `sbp-*` 类名只用于两个标准词表都没有的角色。不认识这些类名的下游仍然能读到标准的元素和角色。
 
 ## 15. 试点结果（2026-11-28）
 

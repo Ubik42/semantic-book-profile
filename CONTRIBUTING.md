@@ -11,9 +11,9 @@ SBP 是工作草案，规范与工具由维护者按试点结果修订。下面�
 ## 仓库约束
 
 - 只提交公版书或有权分享的内容。受版权保护的书只在本地 `work/`（已忽略）中处理，issue 中也只贴必要的最小片段。
-- 规范在 `spec/SBP_SPEC.md`。改规则时同步 `tools/sbp_lint.py` 的 `RULES` 与规范第 10 节的规则表，并在第 12 节记修订。规则 ID 一经发布不复用。
+- 规范在 `spec/SBP_SPEC.md`。改规则时同步 `tools/sbp_lint.py` 的 `RULES` 与规范第 10 节的规则表，在第 13 节记修订，并在 `tests/conformance/cases.toml` 为新规则加样例。规则 ID 一经发布不复用。
 - 映射表每条规则写 `note`；`[[replace]]` 只用于有证据的文字错误，并注明对照来源。
-- 修改转换器或构建器后，确认 lint 0 error、epubcheck 0 warning。
+- 修改检查器、转换器或构建器后，运行一致性样例，并确认示例书 lint 0 error、epubcheck 0 warning。
 
 ## Pull request
 
@@ -21,8 +21,8 @@ SBP 是工作草案，规范与工具由维护者按试点结果修订。下面�
 2. 运行检查：
 
    ```bash
-   python tools/sbp_lint.py --list-rules
-   python tools/sbp_lint.py work/<id>/source
+   python -m unittest discover -s tests
+   python tools/sbp_lint.py examples/minimal/source
    ```
 
 3. 按 PR 模板填写改动说明与检查结果。
