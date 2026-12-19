@@ -1,0 +1,38 @@
+{"doc": "titlepage.xhtml", "id": "u18f6ed58", "kind": "heading", "text": "SBP示例书", "context": ["titlepage"], "headings": [], "page": null, "lang": "zh-cn", "level": 1}
+{"doc": "titlepage.xhtml", "id": "u9509bf9a", "kind": "paragraph", "text": "一本用来检查规范的小书", "context": ["titlepage"], "headings": ["SBP示例书"], "page": null, "lang": "zh-cn"}
+{"doc": "titlepage.xhtml", "id": "u37aa9dbc", "kind": "paragraph", "text": "Semantic Book Profile项目", "context": ["titlepage"], "headings": ["SBP示例书"], "page": null, "lang": "zh-cn"}
+{"doc": "copyright-page.xhtml", "id": "u9875af6a", "kind": "paragraph", "text": "本书为演示 Semantic Book Profile 而写，内容是原创的。", "context": ["copyright-page"], "headings": [], "page": null, "lang": "zh-cn"}
+{"doc": "copyright-page.xhtml", "id": "uab821f40", "kind": "paragraph", "text": "以 CC BY 4.0 许可发布，允许用于文本与数据挖掘。", "context": ["copyright-page"], "headings": [], "page": null, "lang": "zh-cn"}
+{"doc": "copyright-page.xhtml", "id": "u1099d528", "kind": "paragraph", "text": "2026年12月 第1版", "context": ["copyright-page"], "headings": [], "page": null, "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ue810342b", "kind": "heading", "text": "第1章 每段文字的角色", "context": ["chapter"], "headings": [], "page": null, "lang": "zh-cn", "level": 1}
+{"doc": "ch1.xhtml", "id": "u4c3bccc9", "kind": "paragraph", "text": "白日依山尽，黄河入海流。", "context": ["chapter", "epigraph"], "headings": ["第1章 每段文字的角色"], "page": null, "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "u328c3709", "kind": "paragraph", "text": "王之涣《登鹳雀楼》", "context": ["chapter", "epigraph"], "headings": ["第1章 每段文字的角色"], "page": null, "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ue029eadf", "kind": "paragraph", "text": "一本书由许多种文字组成：标题、正文、注释、图注、诗行。印刷的书用字号和位置区分它们，SBP用标记区分它们。", "context": ["chapter"], "headings": ["第1章 每段文字的角色"], "page": "1", "lang": "zh-cn", "notes": ["#fn1"]}
+{"doc": "ch1.xhtml", "id": "ub8269ec0", "kind": "paragraph", "text": "这是一条脚注，放在注号所在段落的后面。", "context": ["chapter", "footnote"], "headings": ["第1章 每段文字的角色"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ua1509317", "kind": "heading", "text": "1.1 列表与表格", "context": ["chapter"], "headings": ["第1章 每段文字的角色"], "page": "1", "lang": "zh-cn", "level": 2}
+{"doc": "ch1.xhtml", "id": "u2c838ea0", "kind": "paragraph", "text": "原书连续的标号由列表生成，条目的文字里不再写标号：", "context": ["chapter"], "headings": ["第1章 每段文字的角色", "1.1 列表与表格"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "u4ac7268c", "kind": "list-item", "text": "标题的级别等于它所在section的嵌套深度。", "context": ["chapter", "ol"], "headings": ["第1章 每段文字的角色", "1.1 列表与表格"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "u05ca4b38", "kind": "list-item", "text": "每个section只有一个自己的标题。", "context": ["chapter", "ol"], "headings": ["第1章 每段文字的角色", "1.1 列表与表格"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "u72ce0744", "kind": "list-item", "text": "内容图必须有文字替代。", "context": ["chapter", "ol"], "headings": ["第1章 每段文字的角色", "1.1 列表与表格"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ub33baa10", "kind": "table", "text": "内容\t标记\n注号\ta[epub:type=noteref]\n脚注\taside[epub:type=footnote]\n尾注\tli[epub:type=endnote]", "context": ["chapter"], "headings": ["第1章 每段文字的角色", "1.1 列表与表格"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ub9738050", "kind": "heading", "text": "1.2 图、诗与代码", "context": ["chapter"], "headings": ["第1章 每段文字的角色"], "page": "1", "lang": "zh-cn", "level": 2}
+{"doc": "ch1.xhtml", "id": null, "kind": "image", "text": "三个并排的方块，从左到右颜色由浅到深。", "context": ["chapter", "figure"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "1", "lang": "zh-cn", "src": "images/blocks.png"}
+{"doc": "ch1.xhtml", "id": null, "kind": "caption", "text": "图1.1 三个内容块", "context": ["chapter", "figure"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "uc3ce6542", "kind": "paragraph", "text": "诗的每一节是一个段落，每一行是一个行元素：", "context": ["chapter"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ue9c9c36c", "kind": "paragraph", "text": "欲穷千里目，\n更上一层楼。", "context": ["chapter", "sbp-verse"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "1", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "u8b7a6eee", "kind": "paragraph", "text": "代码保留原样字符，中文标点规则不作用于代码：", "context": ["chapter"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "ua0fb9a6d", "kind": "code", "text": "print(\"Hello, SBP\")", "context": ["chapter"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch1.xhtml", "id": "u1dd58fa9-2", "kind": "paragraph", "text": "中文与西文之间不写空格，例如“用Python写脚本”和书名Martin’s Guide；间距由构建器生成。", "context": ["chapter", "tip"], "headings": ["第1章 每段文字的角色", "1.2 图、诗与代码"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch2.xhtml", "id": "u10bd2575", "kind": "heading", "text": "第2章 注释与出处", "context": ["chapter"], "headings": [], "page": "2", "lang": "zh-cn", "level": 1}
+{"doc": "ch2.xhtml", "id": "u48d4f1f5", "kind": "paragraph", "text": "尾注集中在全书末尾的一个文档里。正文只留注号，注释里没有指回正文的链接。", "context": ["chapter"], "headings": ["第2章 注释与出处"], "page": "2", "lang": "zh-cn", "notes": ["endnotes.xhtml#en1", "endnotes.xhtml#en2"]}
+{"doc": "ch2.xhtml", "id": "u5dba76fd", "kind": "paragraph", "text": "页码锚点记录印刷页码，正文中不可见。引用别处的内容时直接链接到锚点，例如见第2页。", "context": ["chapter"], "headings": ["第2章 注释与出处"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch2.xhtml", "id": "u4fe9a4bc", "kind": "heading", "text": "2.1 术语", "context": ["chapter"], "headings": ["第2章 注释与出处"], "page": "2", "lang": "zh-cn", "level": 2}
+{"doc": "ch2.xhtml", "id": "u549f4a03", "kind": "term", "text": "内容单元", "context": ["chapter", "dl"], "headings": ["第2章 注释与出处", "2.1 术语"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch2.xhtml", "id": "ue8616052", "kind": "definition", "text": "按阅读顺序切出的一个标题、段落、列表项、图或表。", "context": ["chapter", "dl"], "headings": ["第2章 注释与出处", "2.1 术语"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch2.xhtml", "id": "uc61c5a49", "kind": "term", "text": "规范文本", "context": ["chapter", "dl"], "headings": ["第2章 注释与出处", "2.1 术语"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch2.xhtml", "id": "ud9dcbc97", "kind": "definition", "text": "去掉注号、页码锚点和构建器节点之后的文字。", "context": ["chapter", "dl"], "headings": ["第2章 注释与出处", "2.1 术语"], "page": "2", "lang": "zh-cn"}
+{"doc": "ch2.xhtml", "id": "ua0949437", "kind": "paragraph", "text": "Martin’s这样的西文撇号由构建器另行标出，源文件里只写字符本身。", "context": ["chapter"], "headings": ["第2章 注释与出处", "2.1 术语"], "page": "2", "lang": "zh-cn"}
+{"doc": "endnotes.xhtml", "id": "u4d8de83d", "kind": "heading", "text": "注释", "context": ["endnotes"], "headings": [], "page": "2", "lang": "zh-cn", "level": 1}
+{"doc": "endnotes.xhtml", "id": "u10bd2575", "kind": "heading", "text": "第2章 注释与出处", "context": ["endnotes"], "headings": ["注释"], "page": "2", "lang": "zh-cn", "level": 2}
+{"doc": "endnotes.xhtml", "id": "en1", "kind": "list-item", "text": "第一条尾注：列表的序号与注号一致。", "context": ["endnotes", "ol"], "headings": ["注释", "第2章 注释与出处"], "page": "2", "lang": "zh-cn"}
+{"doc": "endnotes.xhtml", "id": "en2", "kind": "list-item", "text": "第二条尾注：原书按章编号时，每章一个小节。", "context": ["endnotes", "ol"], "headings": ["注释", "第2章 注释与出处"], "page": "2", "lang": "zh-cn"}

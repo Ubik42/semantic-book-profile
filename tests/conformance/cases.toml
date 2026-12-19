@@ -1,0 +1,652 @@
+# SBP 一致性样例。任何语言的 SBP 检查器都可以用这份文件验证自己。
+#
+# 基准：examples/minimal/source。它必须没有任何 finding（error 与 warning 都为 0）。
+# 每个 [[case]]：从基准的副本开始，依次执行 step，检查结果中必须出现 rule。
+# 每个 [[epub_case]]：从基准构建出的 SBP EPUB 开始，对包内成员执行 step，检查结果中必须出现 rule。
+#
+# step 的 op：
+#   replace  把 file 中唯一出现的 find 换成 with
+#   append   把 xml 插到 file 中最后一个 </section> 之前（顶层 section 的末尾）
+#   write    把 text 写成文件 file（覆盖或新建）
+#   delete   删除 file
+# epub_case 的 file 是包内路径；内容文档与 OPF 同在 OEBPS/。
+
+# ---------- 包 ----------
+[[case]]
+rule = "SBP-PKG-001"
+note = "book.toml 缺少必填字段 language"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = "language = \"zh-CN\"\n"
+with = ""
+
+[[case]]
+rule = "SBP-PKG-002"
+note = "spine 列出不存在的文件"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = '"endnotes.xhtml"]'
+with = '"endnotes.xhtml", "missing.xhtml"]'
+
+[[case]]
+rule = "SBP-PKG-003"
+note = "spine 使用保留名 nav"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = '"endnotes.xhtml"]'
+with = '"endnotes.xhtml", "nav.xhtml"]'
+
+[[case]]
+rule = "SBP-PKG-004"
+note = "图片引用的文件不存在"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "images/blocks.png"
+with = "images/none.png"
+
+[[case]]
+rule = "SBP-PKG-005"
+note = "images/ 中有未被引用的文件"
+[[case.step]]
+op = "write"
+file = "images/unused.png"
+text = "x"
+
+[[case]]
+rule = "SBP-PKG-006"
+note = "源目录中有 spine 之外的内容文档"
+[[case.step]]
+op = "write"
+file = "extra.xhtml"
+text = "<html xmlns=\"http://www.w3.org/1999/xhtml\"/>"
+
+[[case]]
+rule = "SBP-PKG-007"
+note = "修正记录缺少 corrected 与 basis"
+[[case.step]]
+op = "write"
+file = "corrections.toml"
+text = "[[correction]]\noriginal = \"a\"\n"
+
+[[case]]
+rule = "SBP-PKG-008"
+note = "书目元数据缺少 publisher"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = "publisher = \"Semantic Book Profile 项目\"\n"
+with = ""
+
+[[case]]
+rule = "SBP-PKG-009"
+note = "cover 指向不存在的文件"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = 'cover = "cover.png"'
+with = 'cover = "cover.gif"'
+
+[[case]]
+rule = "SBP-PKG-010"
+note = "rights.tdm 的值不在取值表中"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = 'tdm = "allowed"'
+with = 'tdm = "maybe"'
+
+[[case]]
+rule = "SBP-PKG-010"
+note = "modules 中有未定义的模块"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = 'modules = ["zh", "a11y", "anchors"]'
+with = 'modules = ["zh", "a11y", "anchors", "xx"]'
+
+# ---------- 文档 ----------
+[[case]]
+rule = "SBP-DOC-001"
+note = "XML 不良构：缺少 </body>"
+[[case.step]]
+op = "replace"
+file = "ch2.xhtml"
+find = "</body>"
+with = ""
+
+[[case]]
+rule = "SBP-DOC-002"
+note = "根元素没有 lang"
+[[case.step]]
+op = "replace"
+file = "titlepage.xhtml"
+find = ' lang="zh-CN" xml:lang="zh-CN"'
+with = ""
+
+[[case]]
+rule = "SBP-DOC-003"
+note = "head 中有 style 元素"
+[[case.step]]
+op = "replace"
+file = "titlepage.xhtml"
+find = "<head>"
+with = "<head><style>p{color:red}</style>"
+
+[[case]]
+rule = "SBP-DOC-004"
+note = "body 有两个顶层 section"
+[[case.step]]
+op = "replace"
+file = "ch2.xhtml"
+find = "</body>"
+with = '<section epub:type="chapter"><h1 id="c2">第二个</h1></section></body>'
+
+[[case]]
+rule = "SBP-DOC-005"
+note = "顶层 section 的类型不在词表中"
+[[case.step]]
+op = "replace"
+file = "copyright-page.xhtml"
+find = 'epub:type="copyright-page"'
+with = 'epub:type="legal"'
+
+# ---------- 元素 ----------
+[[case]]
+rule = "SBP-ELM-001"
+note = "白名单之外的元素 center"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = "<center>居中</center>"
+
+[[case]]
+rule = "SBP-ELM-002"
+note = "style 属性"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<thead>"
+with = '<thead style="color:red">'
+
+[[case]]
+rule = "SBP-ELM-003"
+note = "白名单之外的属性 align"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<thead>"
+with = '<thead align="left">'
+
+[[case]]
+rule = "SBP-ELM-004"
+note = "词表之外的类名"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = '<span class="sbp-label">表1.1</span>'
+with = '<span class="big">表1.1</span>'
+
+[[case]]
+rule = "SBP-ELM-005"
+note = "没有任何属性的 span"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<caption>"
+with = "<caption><span>包装</span>"
+
+[[case]]
+rule = "SBP-ELM-006"
+note = "源文件手写 role"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<thead>"
+with = '<thead role="rowgroup">'
+
+[[case]]
+rule = "SBP-ELM-007"
+note = "空段落"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="e7"></p>'
+
+[[case]]
+rule = "SBP-ELM-008"
+note = "段落中的 br"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="e8">第一行<br/>第二行</p>'
+
+[[case]]
+rule = "SBP-ELM-009"
+note = "sidebar 用在 blockquote 上"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = '<blockquote epub:type="epigraph">'
+with = '<blockquote epub:type="sidebar">'
+
+[[case]]
+rule = "SBP-ELM-010"
+note = "源文件中出现构建器专用类名"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<caption>"
+with = '<caption><span class="sbp-autospace"> </span>'
+
+[[case]]
+rule = "SBP-ELM-010"
+note = "源文件中出现构建器专用 id"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<section><h2 id="sbp-h1">小节</h2><p id="e10">正文。</p></section>'
+
+[[case]]
+rule = "SBP-ELM-011"
+note = "段落中嵌套列表"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="e11">外层<ul><li id="e11a">内层</li></ul></p>'
+
+[[case]]
+rule = "SBP-ELM-012"
+note = "空的 class 属性"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<thead>"
+with = '<thead class="">'
+
+# ---------- 结构 ----------
+[[case]]
+rule = "SBP-STR-001"
+note = "section 的第一个元素不是标题"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<section><p id="s1">没有标题的小节。</p></section>'
+
+[[case]]
+rule = "SBP-STR-002"
+note = "第二层 section 用了 h3"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<section><h3 id="s2">跳级的标题</h3><p id="s2p">正文。</p></section>'
+
+[[case]]
+rule = "SBP-STR-003"
+note = "一个 section 有两个自己的标题"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<section><h2 id="s3a">甲</h2><p id="s3p">正文。</p><h2 id="s3b">乙</h2></section>'
+
+[[case]]
+rule = "SBP-STR-004"
+note = "id 重复"
+[[case.step]]
+op = "append"
+file = "ch1.xhtml"
+xml = '<p id="page-1">重复的锚点。</p>'
+
+[[case]]
+rule = "SBP-STR-005"
+note = "内部链接指向不存在的锚点"
+[[case.step]]
+op = "replace"
+file = "ch2.xhtml"
+find = 'href="ch1.xhtml#page-2"'
+with = 'href="ch1.xhtml#page-9"'
+
+[[case]]
+rule = "SBP-STR-006"
+note = "aside 没有 epub:type"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = '<aside epub:type="tip"'
+with = "<aside"
+
+[[case]]
+rule = "SBP-STR-007"
+note = "两个文档的标题相同"
+[[case.step]]
+op = "write"
+file = "dup.xhtml"
+text = "<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:epub=\"http://www.idpf.org/2007/ops\" lang=\"zh-CN\"><head><meta charset=\"utf-8\"/><title>注释</title></head><body><section epub:type=\"chapter\"><h1 id=\"d1\">注释</h1><p id=\"d2\">正文。</p></section></body></html>"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = '"endnotes.xhtml"]'
+with = '"endnotes.xhtml", "dup.xhtml"]'
+
+# ---------- 图表 ----------
+[[case]]
+rule = "SBP-FIG-001"
+note = "img 没有 alt 属性"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = ' alt="三个并排的方块，从左到右颜色由浅到深。"'
+with = ""
+
+[[case]]
+rule = "SBP-FIG-002"
+note = "两个 figcaption"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<figcaption>"
+with = "<figcaption>多出的图注</figcaption><figcaption>"
+
+[[case]]
+rule = "SBP-FIG-003"
+note = "caption 不是 table 的第一个子元素"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<caption>"
+with = "<colgroup><col/></colgroup><caption>"
+
+[[case]]
+rule = "SBP-FIG-004"
+note = "figure 中只有文字"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<figure id="f4"><p id="f4p">只有文字。</p></figure>'
+
+[[case]]
+rule = "SBP-FIG-005"
+note = "alt 是占位文字"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = 'alt="三个并排的方块，从左到右颜色由浅到深。"'
+with = 'alt="插图"'
+
+# ---------- 列表 ----------
+[[case]]
+rule = "SBP-LIST-001"
+note = "ol 的条目文字又写了标号"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "标题的级别等于"
+with = "1.标题的级别等于"
+
+[[case]]
+rule = "SBP-LIST-002"
+note = "三个以顺序标号开头的段落"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="l2a">1.第一条。</p><p id="l2b">2.第二条。</p><p id="l2c">3.第三条。</p>'
+
+[[case]]
+rule = "SBP-LIST-003"
+note = "ol 的直接子元素不是 li"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<ol><p id="l3">不是条目。</p></ol>'
+
+# ---------- 注释 ----------
+[[case]]
+rule = "SBP-NOTE-001"
+note = "注号指向的不是注释"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = 'href="#fn1"'
+with = 'href="#page-1"'
+
+[[case]]
+rule = "SBP-NOTE-002"
+note = "没有被引用的脚注"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<aside epub:type="footnote" id="fn9"><p id="fn9p">没有注号指向这条注释。</p></aside>'
+
+[[case]]
+rule = "SBP-NOTE-003"
+note = "注释中有指回注号的链接"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = '<a epub:type="noteref" href="#fn1">'
+with = '<a epub:type="noteref" id="ref1" href="#fn1">'
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "这是一条脚注"
+with = '<a href="#ref1">1</a>这是一条脚注'
+
+[[case]]
+rule = "SBP-NOTE-004"
+note = "尾注不在 endnotes 文档中"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<ol><li epub:type="endnote" id="en9">放错位置的尾注。</li></ol>'
+
+# ---------- 制作控件 ----------
+[[case]]
+rule = "SBP-CTL-001"
+note = "正文中的制作控件文字"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="c1">返回正文</p>'
+
+[[case]]
+rule = "SBP-CTL-002"
+note = "pagebreak 不为空"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = 'id="page-2" title="2"/>'
+with = 'id="page-2" title="2">2</span>'
+
+[[case]]
+rule = "SBP-CTL-003"
+note = "链接指向原件 PDF 页面"
+[[case.step]]
+op = "replace"
+file = "ch2.xhtml"
+find = 'href="ch1.xhtml#page-2"'
+with = 'href="source.pdf#page=3"'
+
+[[case]]
+rule = "SBP-CTL-004"
+note = "pagebreak 的 title 不是印刷页码"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = 'id="page-2" title="2"/>'
+with = 'id="page-2" title="扫描件第2张"/>'
+
+[[case]]
+rule = "SBP-CTL-005"
+note = "alt 中含有制作信息"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = 'alt="三个并排的方块，从左到右颜色由浅到深。"'
+with = 'alt="三个方块，PDF第3页"'
+
+# ---------- 来源遗留 ----------
+[[case]]
+rule = "SBP-SRC-001"
+note = "转换时删除的 class 还没有复核"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = "[rights]"
+with = "[conversion]\ndropped_class_kinds = 1\nunreviewed = [\"p.red\"]\ninput = \"a.epub\"\ninput_sha256 = \"00\"\n\n[rights]"
+
+[[case]]
+rule = "SBP-SRC-002"
+note = "正文中有 OCR 原始数据"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = "<p id=\"o2\">{'bbox': [1, 2, 3, 4], 'content': '泄漏'}</p>"
+
+[[case]]
+rule = "SBP-SRC-003"
+note = "段落在换页处被切断"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="o3a">这一段文字在原书换页的地方被切成了两段，前半段停在句子的中间</p><span epub:type="pagebreak" id="page-3" title="3"/><p id="o3b">后半段从这里接着写完。</p>'
+
+[[case]]
+rule = "SBP-SRC-004"
+note = "推断位置的标记"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="o4" class="sbp-inferred">位置由转换器推断的段落。</p>'
+
+[[case]]
+rule = "SBP-SRC-005"
+note = "[conversion] 没有原件的 sha256"
+[[case.step]]
+op = "replace"
+file = "book.toml"
+find = "[rights]"
+with = "[conversion]\ndropped_class_kinds = 0\nunreviewed = []\ninput = \"a.epub\"\n\n[rights]"
+
+# ---------- 模块 zh ----------
+[[case]]
+rule = "SBP-ZH-001"
+note = "中文与西文之间有空格"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "用Python写脚本"
+with = "用 Python 写脚本"
+
+[[case]]
+rule = "SBP-ZH-002"
+note = "中文语境中的半角逗号"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="z2">你好,世界。</p>'
+
+[[case]]
+rule = "SBP-ZH-003"
+note = "中文语境中的直引号"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = "<p id=\"z3\">他说\"好\"。</p>"
+
+[[case]]
+rule = "SBP-ZH-004"
+note = "三个句点当省略号"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="z4">等等...</p>'
+
+[[case]]
+rule = "SBP-ZH-005"
+note = "文字中间的全角空格"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = "<p id=\"z5\">前半句\u3000后半句。</p>"
+
+[[case]]
+rule = "SBP-ZH-006"
+note = "括号一半全角一半半角"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="z6">见下文（第三节)。</p>'
+
+# ---------- 模块 a11y ----------
+[[case]]
+rule = "SBP-A11Y-001"
+note = "alt 为空的图片不在带图注的 figure 内"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = '<p id="a1"><img src="images/blocks.png" alt=""/></p>'
+
+[[case]]
+rule = "SBP-A11Y-002"
+note = "表格没有 th"
+[[case.step]]
+op = "replace"
+file = "ch1.xhtml"
+find = "<th>内容</th><th>标记</th>"
+with = "<td>内容</td><td>标记</td>"
+
+# ---------- 模块 anchors ----------
+[[case]]
+rule = "SBP-ANC-001"
+note = "段落没有 id"
+[[case.step]]
+op = "append"
+file = "ch2.xhtml"
+xml = "<p>没有锚点的段落。</p>"
+
+# ---------- SBP EPUB ----------
+[[epub_case]]
+rule = "SBP-EPUB-001"
+note = "包内没有 META-INF/sbp/book.toml"
+[[epub_case.step]]
+op = "delete"
+file = "META-INF/sbp/book.toml"
+
+[[epub_case]]
+rule = "SBP-EPUB-001"
+note = "OPF 没有 sbp:version"
+[[epub_case.step]]
+op = "replace"
+file = "OEBPS/content.opf"
+find = '<meta property="sbp:version">0.7</meta>'
+with = ""
+
+[[epub_case]]
+rule = "SBP-EPUB-002"
+note = "OPF 的阅读顺序与 book.toml 不同"
+[[epub_case.step]]
+op = "replace"
+file = "OEBPS/content.opf"
+find = '<itemref idref="d1"/><itemref idref="d2"/>'
+with = '<itemref idref="d2"/><itemref idref="d1"/>'
+
+[[epub_case]]
+rule = "SBP-EPUB-003"
+note = "清单项声明了 scripted"
+[[epub_case.step]]
+op = "replace"
+file = "OEBPS/content.opf"
+find = '<item id="d1" href="titlepage.xhtml" media-type="application/xhtml+xml"/>'
+with = '<item id="d1" href="titlepage.xhtml" media-type="application/xhtml+xml" properties="scripted"/>'
+
+[[epub_case]]
+rule = "SBP-EPUB-004"
+note = "role 与 epub:type 不一致"
+[[epub_case.step]]
+op = "replace"
+file = "OEBPS/ch2.xhtml"
+find = 'role="doc-chapter"'
+with = 'role="doc-part"'

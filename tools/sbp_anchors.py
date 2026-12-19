@@ -61,7 +61,7 @@ def assign(src):
             used.add(new)
             n += 1
         if n:
-            tree.write(str(src / name), xml_declaration=True, encoding='utf-8')
+            (src / name).write_bytes(etree.tostring(tree, xml_declaration=True, encoding='utf-8') + b'\n')
             added += n
     m = re.search(r'^modules\s*=\s*\[(.*?)\]', meta_text, re.M)
     if m and '"anchors"' not in m.group(1):

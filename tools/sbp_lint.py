@@ -338,7 +338,6 @@ class Linter:
         self.modules = list(modules) if modules is not None else (modules_from_level(level) if level is not None else None)
         self.findings = []
         self.allow = []
-        self._tmp = None
 
     def add(self, rule, file, el=None, detail=''):
         module, sev, msg = RULES[rule]
@@ -357,11 +356,14 @@ class Linter:
 
     # ---------- package ----------
     def run(self):
-        epub_notes = []
-        if self.src.is_file():  # an SBP EPUB: check the source it carries
-            self._tmp = tempfile.TemporaryDirectory()
-            epub_notes = source_from_epub(self.src, self._tmp.name)
-            self.src = Path(self._tmp.name)
+        if not self.src.is_file():
+            return self._run([])
+        with tempfile.TemporaryDirectory() as tmp:  # an SBP EPUB: check the source it carries
+            epub_notes = source_from_epub(self.src, tmp)
+            self.src = Path(tmp)
+            return self._run(epub_notes)
+
+    def _run(self, epub_notes):
         meta_path = self.src / 'book.toml'
         if not meta_path.exists():
             for rule, file, detail in epub_notes:

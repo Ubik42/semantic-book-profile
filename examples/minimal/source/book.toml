@@ -1,0 +1,24 @@
+[sbp]
+version = "0.7"
+modules = ["zh", "a11y", "anchors"]
+
+[book]
+title = "SBP示例书"
+language = "zh-CN"
+creators = [{ name = "Semantic Book Profile 项目", role = "aut" }]
+publisher = "Semantic Book Profile 项目"
+identifier = "urn:uuid:28a63b74-7f1a-5e5c-b73f-24bef4e49f43"
+source = "为演示规范而写的原创内容"
+date = "2026-12"
+category = "Computers"
+subjects = ["电子书", "EPUB"]
+description = "一本只有两章的小书，用到SBP的主要结构：章节、脚注与尾注、图表、诗行、代码和页码锚点。"
+cover = "cover.png"
+spine = ["titlepage.xhtml", "copyright-page.xhtml", "ch1.xhtml", "ch2.xhtml", "endnotes.xhtml"]
+
+[rights]
+status = "licensed"
+license = "CC-BY-4.0"
+holder = "Semantic Book Profile 项目"
+distribution = "public"
+tdm = "allowed"

@@ -57,6 +57,8 @@ def _collect(el, deep):
                 parts.append(' ')
         else:
             inner(e)
+            if {'sbp-num', 'sbp-label'} & set(classes(e)):
+                parts.append(' ')  # the theme draws this gap; the text keeps the boundary
 
     def inner(e):
         parts.append(e.text or '')
