@@ -4,8 +4,9 @@ Usage:
   python tools/sbp_build.py <source_dir> --format html|epub|both [--out DIR] [--front FRONT.html] [--check]
 
 HTML: templates/html-book shell (html_shell.py) + templates/sbp-theme/sbp.css; one page per document.
-EPUB 3: OPF and nav generated from book.toml and headings; DPUB-ARIA roles from epub:type; CJK/Latin
-boundaries get span.sbp-autospace (most EPUB engines lack text-autospace). --check runs epubcheck.
+EPUB 3 (an "SBP EPUB", spec 11): OPF and nav generated from book.toml and headings; DPUB-ARIA roles from epub:type;
+CJK/Latin boundaries get span.sbp-autospace (most EPUB engines lack text-autospace); book.toml and corrections.toml
+travel in META-INF/sbp/ so that sbp_lint.py can check the EPUB itself. --check runs epubcheck.
 Default output (trial builds): <source>/../temp/sbp-html and <source>/../temp/<id>.epub. Delivered outputs are built by
 sbp_deliver.py into exports/ (TASK_LAYOUT).
 """
@@ -41,19 +42,6 @@ except ImportError:
     _local_java = ROOT / 'tools' / 'java' / 'jdk-21.0.12.1+1-jre' / 'bin' / 'java.exe'
     EPUBCHECK = Path(os.environ.get('SBP_EPUBCHECK') or _local_jar)
     JAVA = os.environ.get('SBP_JAVA') or (str(_local_java) if _local_java.exists() else (_sh.which('java') or 'java'))
-DPUB_ROLE = {'chapter': 'doc-chapter', 'introduction': 'doc-introduction', 'acknowledgments': 'doc-acknowledgments',
-             'glossary': 'doc-glossary', 'index': 'doc-index', 'footnote': 'doc-footnote',
-             'noteref': 'doc-noteref', 'pagebreak': 'doc-pagebreak', 'subtitle': 'doc-subtitle',
-             'credit': 'doc-credit', 'epigraph': 'doc-epigraph', 'part': 'doc-part', 'preface': 'doc-preface',
-             'foreword': 'doc-foreword', 'appendix': 'doc-appendix', 'bibliography': 'doc-bibliography',
-             'endnotes': 'doc-endnotes', 'afterword': 'doc-afterword', 'epilogue': 'doc-epilogue',
-             'prologue': 'doc-prologue', 'conclusion': 'doc-conclusion', 'tip': 'doc-tip', 'example': 'doc-example',
-             'pullquote': 'doc-pullquote', 'colophon': 'doc-colophon', 'dedication': 'doc-dedication'}
-ROLE_ON = {'aside': {'doc-footnote', 'doc-tip', 'doc-pullquote', 'doc-example'},  # doc-endnote is deprecated
-           'section': None, 'a': {'doc-noteref'}, 'span': {'doc-pagebreak', 'doc-subtitle', 'doc-credit'},
-           'p': {'doc-subtitle', 'doc-credit'}, 'blockquote': {'doc-epigraph', 'doc-pullquote'},
-           'div': {'doc-example'}}
-SECTION_NO_ROLE = {'titlepage', 'halftitlepage', 'copyright-page', 'contributors'}
 ROLE_NAME = {'aut': '著', 'edt': '编', 'trl': '译', 'ill': '绘', 'ctb': '参与'}
 HAN = L.HAN
 AUTOSPACE = re.compile(rf'(?<=[{HAN}])(?=[A-Za-z0-9])|(?<=[A-Za-z0-9%])(?=[{HAN}])')
@@ -82,21 +70,37 @@ def add_roles(top):
     for el in top.iter():
         if not isinstance(el.tag, str) or el.get('role'):
             continue
-        tag = L.local(el)
-        for t in L.types(el):
-            role = DPUB_ROLE.get(t)
-            allowed = ROLE_ON.get(tag, set())
-            if not role:
-                continue
-            if tag == 'section' and t not in SECTION_NO_ROLE and role.startswith('doc-') and role not in (
-                    'doc-footnote', 'doc-endnote', 'doc-noteref', 'doc-pagebreak'):
-                el.set('role', role)
-                break
-            if allowed and role in allowed:
-                el.set('role', role)
-                break
+        role = L.expected_role(el)
+        if role:
+            el.set('role', role)
         if 'pagebreak' in L.types(el):
             el.set('aria-label', el.get('title') or '')
+
+
+def modules_of(meta):
+    sbp = meta.get('sbp', {})
+    return list(sbp['modules']) if isinstance(sbp.get('modules'), list) else L.modules_from_level(int(sbp.get('level', 1)))
+
+
+def rights_meta(meta):
+    """dc:rights and TDMRep properties from [rights] (spec 2.1). Returns (xml, needs the tdm prefix)."""
+    r = meta.get('rights') or ({'status': 'public-domain'} if meta.get('book', {}).get('privacy') == 'public-domain' else {})
+    parts = (['Public domain'] if r.get('status') == 'public-domain' else []) + \
+        ([f'© {r["holder"]}'] if r.get('holder') else []) + ([str(r['license'])] if r.get('license') else [])
+    out = f'<dc:rights>{html.escape(". ".join(parts))}</dc:rights>\n' if parts else ''
+    tdm = {'reserved': '1', 'allowed': '0'}.get(r.get('tdm'))
+    if tdm:
+        out += f'<meta property="tdm:reservation">{tdm}</meta>\n'
+        if r.get('tdm_policy'):
+            out += f'<meta property="tdm:policy">{html.escape(str(r["tdm_policy"]))}</meta>\n'
+    return out, bool(tdm)
+
+
+def hazards(images):
+    """The whitelist has no audio, video or script, so only animated images can be a hazard."""
+    if any(Path(i).suffix.lower() in ('.gif', '.apng', '.webp') for i in images):
+        return ['noSoundHazard', 'noMotionSimulationHazard', 'unknownFlashingHazard']
+    return ['none']
 
 
 def heading_index(top):
@@ -320,7 +324,7 @@ def nav_doc(book, docs, lang):
 '''
 
 
-def opf(book, docs, images, ident, has_pages):
+def opf(meta, book, docs, images, ident, has_pages):
     now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     lang = book.get('language', 'und')
     creators = ''
@@ -364,17 +368,25 @@ def opf(book, docs, images, ident, has_pages):
     spine = ''.join(f'<itemref idref="d{i}"/>' for i in range(1, len(docs) + 1))
     features = ['structuralNavigation', 'tableOfContents', 'readingOrder'] + (['pageNavigation'] if has_pages else [])
     a11y = ''.join(f'<meta property="schema:accessibilityFeature">{f}</meta>' for f in features)
+    a11y += ''.join(f'<meta property="schema:accessibilityHazard">{h}</meta>' for h in hazards(images))
     modes = '<meta property="schema:accessMode">textual</meta>' + (
         '<meta property="schema:accessMode">visual</meta>' if images else '')
+    modules = modules_of(meta)
+    # text alone is enough only when the a11y module vouches for the text alternatives of the images
+    sufficient = 'textual' if not images or 'a11y' in modules else 'textual,visual'
+    rights, tdm = rights_meta(meta)
+    prefix = f'sbp: {L.SBP_PREFIX}' + (' tdm: http://www.w3.org/ns/tdmrep#' if tdm else '')
+    sbp = (f'<meta property="sbp:version">{html.escape(str(meta.get("sbp", {}).get("version", L.SPEC_VERSION)))}</meta>\n'
+           f'<meta property="sbp:modules">{" ".join(["core", *modules])}</meta>\n')
     return f'''<?xml version="1.0" encoding="utf-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="{lang}">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="{lang}" prefix="{prefix}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="uid">{html.escape(ident)}</dc:identifier>
 <dc:title>{html.escape(book['title'])}</dc:title>
 <dc:language>{lang}</dc:language>
-{creators}{extra}<meta property="dcterms:modified">{now}</meta>
-{modes}<meta property="schema:accessModeSufficient">textual</meta>
-{a11y}<meta property="schema:accessibilityHazard">none</meta>
+{creators}{extra}{rights}<meta property="dcterms:modified">{now}</meta>
+{sbp}{modes}<meta property="schema:accessModeSufficient">{sufficient}</meta>
+{a11y}
 <meta property="schema:accessibilitySummary">Structured with the Semantic Book Profile (SBP): semantic sections, headings, notes and page markers.</meta>
 </metadata>
 <manifest>
@@ -413,8 +425,11 @@ def build_epub(src, meta, book, docs, out_file):
                    'xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path='
                    '"OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
                    compress_type=zipfile.ZIP_DEFLATED)
-        z.writestr('OEBPS/content.opf', opf(book, edocs, images, ident, any(d['pagebreaks'] for d in edocs)),
+        z.writestr('OEBPS/content.opf', opf(meta, book, edocs, images, ident, any(d['pagebreaks'] for d in edocs)),
                    compress_type=zipfile.ZIP_DEFLATED)
+        for f in ('book.toml', 'corrections.toml'):  # the SBP declaration and correction record travel with the EPUB
+            if (src / f).exists():
+                z.write(src / f, f'META-INF/sbp/{f}', compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('OEBPS/nav.xhtml', nav_doc(book, edocs, lang), compress_type=zipfile.ZIP_DEFLATED)
         z.writestr('OEBPS/css/book.css', epub_css(book), compress_type=zipfile.ZIP_DEFLATED)
         for d in edocs:

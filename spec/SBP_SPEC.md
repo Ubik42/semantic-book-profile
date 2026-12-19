@@ -1,18 +1,31 @@
-# 严格语义书籍规范（SBP）v0.6.2
+# 严格语义书籍规范（SBP）v0.7
 
-> 状态：工作草案。设计理由见 [RATIONALE](RATIONALE.md)；转换、检查与构建工具见 [PIPELINE](PIPELINE.md)。检查工具 `tools/sbp_lint.py` 的 `--list-rules` 输出与第 10 节一致。
+> 状态：工作草案。设计理由见 [RATIONALE](RATIONALE.md)；转换、检查与构建工具见 [PIPELINE](PIPELINE.md)。检查工具 `tools/sbp_lint.py` 的 `--list-rules` 输出与第 10 节一致；词表与规则表的机读版本是 `vocab.json`（`--dump-vocab` 输出）。
 >
-> 本规范只规定内容的语义结构。视觉表现由主题负责（参考主题见 [templates/sbp-theme](../templates/sbp-theme/README.md)），打包由构建器负责（第 10 节）。
+> 本规范只规定内容的语义结构。视觉表现由主题负责（参考主题见 [templates/sbp-theme](../templates/sbp-theme/README.md)），打包由构建器负责（第 11 节）。
 >
 > 用词：**必须**（MUST）、**应当**（SHOULD）、**可以**（MAY）按 RFC 2119 解释。
 
-## 1. 源目录
+## 1. 一致性对象与源目录
+
+SBP 规定两个对象，两者按第 11 节的规则确定地互相转换：
+
+| 对象 | 内容 | 用途 |
+| --- | --- | --- |
+| SBP 源 | 一个目录：`book.toml`、内容文档、图片（1.1） | 编辑、转换、版本管理 |
+| SBP EPUB | 由 SBP 源按第 11 节构建的 EPUB 3 文件（11.2） | 分发、阅读、交换 |
+
+- 一致性按模块声明（第 10 节）。核心规则对两个对象都适用；`zh`、`a11y`、`anchors` 是可选模块，写在 `book.toml` 的 `[sbp] modules` 中。
+- SBP EPUB 必须能还原成构建它的 SBP 源：去掉构建器生成的内容（11.2）后，内容文档与源文件逐节点相同。检查工具先还原 EPUB，再用同一套规则检查，所以一份 EPUB 是否符合 SBP 可以由任何人验证，不依赖制作者的工具。
+- SBP 源本身不是 EPUB，它没有 OPF 和导航文档。说“某书符合 SBP”时，指它的 SBP 源或 SBP EPUB 通过核心规则，并写明版本和模块，例如“SBP 0.7 核心 + zh”。
+
+### 1.1 源目录
 
 一本书的 SBP 源是一个目录，构建器只从这个目录读取内容：
 
 ```
 source/
-  book.toml        书目元数据、阅读顺序、一致性等级、转换复核
+  book.toml        书目元数据、阅读顺序、模块声明、权利声明、转换复核
   corrections.toml 文字修正与结构修正记录（有修正时必须提供）
   *.xhtml          内容文档，每个文档一个顶层 section
   images/          图片原文件
@@ -27,8 +40,8 @@ source/
 
 ```toml
 [sbp]
-version = "0.6"
-level = 1                      # 声明达到的一致性等级：0–3
+version = "0.7"
+modules = ["zh"]               # 声明符合的可选模块：zh、a11y、anchors（第 10 节）；只符合核心时写 []
 
 [book]
 title = "书名"
@@ -47,7 +60,7 @@ category = "Arts / Music"      # 建议：取自 categories.tsv，写“大类�
 subjects = ["混音", "录音工程"]  # 可选：自由主题词
 description = "一到三句的内容简介"  # 建议：讲书的内容，不写制作说明
 cover = "cover.jpg"            # 建议：源目录根下的封面图（jpg/png）；sbp_from_epub 自动从原件提取，其他来源用 tools/sbp_cover.py
-privacy = "public-domain"      # public-domain | personal：personal 的书不得公开发布
+privacy = "public-domain"      # 0.6 及以前的写法，见 2.1；新书写 [rights]
 extensions = { "x-mix-keypoint" = "原书用竖线标出的要点句" }   # 本书使用的 x- 扩展类名及含义
 
 spine = ["title.xhtml", "ch1.xhtml"]   # 阅读顺序
@@ -56,18 +69,43 @@ spine = ["title.xhtml", "ch1.xhtml"]   # 阅读顺序
 rule = "SBP-CTL-001"
 file = "ch3.xhtml"
 reason = "原书正文讨论“返回正文”按钮"
+
+[rights]                       # 可选：权利声明（2.1）
+status = "public-domain"
+distribution = "public"
+tdm = "allowed"
 ```
+
+`[sbp] level` 是 0.6 及以前的写法：`level = 2` 等同 `modules = ["zh"]`，`level = 3` 等同 `modules = ["zh", "a11y"]`。
 
 `[conversion]` 由转换器写入（`dropped_class_kinds`、`unreviewed`、`input`、`input_sha256`），含义见 9.1 和 9.5。
 
 书目字段写进 EPUB 的 OPF：`category` 与 `subjects` 写成 `dc:subject`（`category` 在前），`description` 写成 `dc:description`，`series` 同时写成 EPUB 3 的 `belongs-to-collection` 和 Calibre 的 `calibre:series`，`edition` 写成 `schema:bookEdition`，`cover` 写成 `properties="cover-image"` 的清单项和 `<meta name="cover">`。书籍网站和 Calibre 按这些字段自动识别书目；缺少时它们会改用文件名或按 ISBN 联网抓取，结果不一定准确。HTML 首页显示封面、版次、丛书和简介。
+
+### 2.1 权利声明 `[rights]`
+
+一本书能不能公开分发、能不能用于文本与数据挖掘（包括训练和检索），应当随书以机读方式声明。
+
+| 字段 | 取值 | 含义 |
+| --- | --- | --- |
+| `status` | `public-domain` `copyrighted` `licensed` | 作品的版权状态 |
+| `license` | SPDX 标识或网址 | 许可协议；`status = "licensed"` 时必须写 |
+| `holder` | 文字 | 权利人 |
+| `distribution` | `public` `personal` | `personal` 的书只供个人使用，不得公开发布 |
+| `tdm` | `reserved` `allowed` | 是否保留文本与数据挖掘的权利；不写表示没有声明 |
+| `tdm_policy` | 网址 | 权利人的挖掘许可政策 |
+
+- 构建器把 `status`、`holder`、`license` 写成 `dc:rights`；`tdm` 按 W3C TDMRep 写成 OPF 的 `tdm:reservation`（`reserved` 为 `1`，`allowed` 为 `0`），`tdm_policy` 写成 `tdm:policy`。
+- 字段或取值不在上表中时，lint 报 SBP-PKG-010。
+- `[book] privacy` 与 `[rights]` 的对应：`personal` 等同 `distribution = "personal"`；`public-domain` 等同 `status = "public-domain"` 加 `distribution = "public"`。两者都写时以 `[rights]` 为准。
+- SBP 只记录声明。声明是否属实由写声明的人负责，声明也不代替许可协议。
 
 ## 3. 内容文档
 
 - 序列化：XHTML 语法的 HTML5，UTF-8，无 BOM。根元素 `html` 位于 XHTML 命名空间，带 `lang`（或 `xml:lang`），声明 `epub` 命名空间。
 - `head` 只含 `meta charset` 和 `title`。
 - `body` 只含一个顶层 `section`，其 `epub:type` 取自 4.1 的文档类型。`body` 可以带 `frontmatter`、`bodymatter`、`backmatter`。
-- 源文件不写 `role` 和 `aria-*`。构建器按 `epub:type` 生成对应的 DPUB-ARIA 角色。
+- 源文件不写 `role` 和 `aria-*`。构建器按 `epub:type` 生成对应的 DPUB-ARIA 角色（11.1）。
 
 ### 3.1 元素白名单
 
@@ -133,7 +171,7 @@ reason = "原书正文讨论“返回正文”按钮"
 - `code` 可以使用 HTML 通行的 `language-<语言>` 类名（例 `language-python`），表示代码语言。
 
 - 书籍专属扩展类名必须以 `x-<书名缩写>-` 开头，并在 book.toml 的 `extensions` 中说明含义。
-- `sbp-autospace` 是构建器专用类名，源文件中不得出现。
+- `sbp-autospace`、`sbp-latin` 是构建器专用类名，`sbp-h<数字>` 是构建器专用 `id`，源文件中不得出现（SBP-ELM-010）。
 
 ## 5. 结构
 
@@ -143,6 +181,21 @@ reason = "原书正文讨论“返回正文”按钮"
 - `id` 在文档内唯一；所有内部链接必须指向存在的文档和锚点。
 - `header` 内可以有 `p.sbp-byline`、`p.sbp-affiliation`、`p[epub:type=subtitle]`。
 - 各文档的完整标题（含编号）应当互不相同，否则目录中无法区分。
+
+### 5.1 锚点（模块 `anchors`）
+
+程序引用书中的一段文字（批注、引文出处、检索结果）时，需要一个不随版本变化的地址。SBP 的地址是“文档文件名 + `id`”，写成 `ch3.xhtml#u4f2a91c0`。
+
+- 声明 `anchors` 模块的书，下列元素必须带 `id`（SBP-ANC-001）：`h1`–`h4`、`p`、`li`、`dt`、`dd`、`pre`、`figure`、`table`、`aside`。表格内部的元素除外，表格整体是一个可寻址单位。
+- `id` 是不透明的标识，不表示顺序或位置，规范不规定它的格式。`sbp_anchors.py assign` 取元素规范文本（12.1）的 SHA-1 前 8 位生成（例 `u4f2a91c0`），同一原件重新转换时得到相同的 `id`。
+- 一本书发布后：
+  - 已有的 `id` 必须继续指向同一内容。修订文字（改错字、改标点）时保留原 `id`。
+  - 删除内容时，它的 `id` 不得再分配给别的内容。
+  - 新增内容使用新的 `id`。
+  - 文档文件名是地址的一部分，不得改名。
+- 以上四条无法从单个版本判断，由发布者在发布新版前检查：`sbp_anchors.py diff <旧版> <新版>` 列出消失的 `id` 和改指别的内容的 `id`，有这两种情况时命令失败。
+- 没有声明 `anchors` 的书，注释和页码锚点仍然有 `id`；构建器为没有 `id` 的标题生成 `sbp-h<数字>`，这种 `id` 随内容增删而变化，不能当作稳定地址。
+- 与 W3C EPUB Annotations 1.0（工作草案）的关系（资料性）：批注目标可以用 `FragmentSelector` 以 `id` 定位到元素。需要定位到元素内的字符范围时，SBP 约定字符位置按该元素的规范文本（12.1）计算；这是 SBP 的约定，交换双方需要事先确认。
 
 ## 6. 图、表、公式、代码
 
@@ -164,6 +217,16 @@ reason = "原书正文讨论“返回正文”按钮"
 - 分级条目用嵌套列表：子列表放在上一级 `li` 内。
 - 连续三个以上以顺序标号开头的段落，应当写成列表（SBP-LIST-002）；原书确实是带编号的正文段落（例如编号定理、逐条论述）时，写入 `[[lint.allow]]` 并说明。
 
+### 6.2 无障碍（模块 `a11y`）
+
+目标是 EPUB Accessibility 1.2 与 WCAG 2.2 AA。核心规则已经规定标题层级、阅读顺序、语言标注、图注和表题的结构；`a11y` 模块另外要求：
+
+- 内容图必须有文字替代：`alt` 非空，或者图在带 `figcaption` 的 `figure` 内。其余 `alt` 为空的图片按装饰图处理，lint 逐个列出（SBP-A11Y-001），确认是装饰图后写入 `[[lint.allow]]`。
+- 每个 `table` 至少有一个 `th`（SBP-A11Y-002）。
+- 打包后的 EPUB 用 DAISY Ace 检查，没有 serious 及以上级别的问题。
+
+声明 `a11y` 的书，构建器把 `accessModeSufficient` 写成 `textual`；没有声明而有图片的书写成 `textual,visual`。
+
 ## 7. 注释与页码
 
 - 注号：`a[epub:type=noteref]`，`href` 指向本文档或 `endnotes` 文档中的注释。
@@ -174,7 +237,7 @@ reason = "原书正文讨论“返回正文”按钮"
 - 页码锚点：空的 `span[epub:type=pagebreak]`，带 `id` 和 `title`，正文中不可见。`title` 只能是印刷页码（`37`、`xv`、`A-3`）；扫描件的 PDF 页序不是页码，不得写成 `pagebreak`，需要保留链接目标时写成普通的 `span[id]`。
 - 正文不得出现制作控件：“本页注”“返回正文”“回到正文”“返回注号”“原页对照”等文字链接、指向原件页面的链接、批量包裹图片或段落的跳转链接。
 
-## 8. 中文排版层（L2）
+## 8. 中文排版层（模块 `zh`）
 
 只对 `lang` 为 `zh*` 的文本检查，原样保留区（8.1）除外；`code`、`pre`、`kbd`、`samp`、`a[href]` 的网址文字除外。中文段落中的外文片段（例如歌名 *Hey Ya!*、品牌名 `Yahoo!`）用带 `lang` 的 `span` 或 `cite` 标出，按其语言的规则处理，不必列入例外。
 
@@ -237,104 +300,246 @@ basis = "原书 PDF 第 12 页篇名页"   # 对照来源
 
 9.4 来源遗留
 - 正文中不得有 OCR 或程序的原始数据（`{'bbox': …, 'content': …}` 等，SBP-SRC-002）。
-- 在原书换页处被切断的段落必须合并（SBP-SRC-003）：判断依据是段落在句中结束、后面紧跟页码锚点和下一段。
+- 在原书换页处被切断的段落必须合并。lint 用启发式检查（段落在句中结束、后面紧跟页码锚点和下一段），报出的是疑似违反（SBP-SRC-003，warning），逐处复核。
 
 9.5 原件不可变
 - 转换的输入必须是归档在任务目录 `sources/` 中的原件，并记录 sha256（`[conversion] input`、`input_sha256`）。
 - 交付目录（成品 EPUB、阅读版链接目录）中的文件不得作为输入：成品由 SBP 源构建，用成品重新转换会丢失原件中的信息，并可能覆盖归档。
 - 归档中已有同名而内容不同的文件时，转换器必须停止，不得覆盖。
 
-## 10. 一致性等级与规则表
+## 10. 一致性模块与规则表
 
-| 等级 | 范围 |
-| --- | --- |
-| L0 | XML 良构、epubcheck 通过（打包后） |
-| L1 | 第 1–7 节、第 9 节 |
-| L2 | 第 8 节 |
-| L3 | EPUB Accessibility 1.2（DAISY Ace 检查） |
+| 模块 | 范围 | 外部检查 |
+| --- | --- | --- |
+| 核心（`core`） | 第 1–7 节、第 9 节、第 11 节 | 打包后 epubcheck 0 fatal、0 error、0 warning |
+| `zh` | 第 8 节：中文排版层 | — |
+| `a11y` | 6.2 节：无障碍 | DAISY Ace |
+| `anchors` | 5.1 节：锚点 | 发布新版前 `sbp_anchors.py diff` |
 
-严重程度：`error` 使该等级不通过；`warning` 需要复核，不影响通过；`info` 只作提示。
+- 模块互相独立。英文书可以声明核心加 `a11y`，不涉及 `zh`。其他语言的排版层以新模块加入，模块名用该语言的 BCP 47 主标签。
+- 0.6 及以前的等级与模块的对应：L0、L1 是核心；L2 是核心加 `zh`；L3 是核心加 `zh` 和 `a11y`。
 
-| 规则 | 等级 | 严重程度 | 内容 |
+严重程度与规范用词的对应：
+
+- `error`：程序能确定判断的“必须”。有 error 时所在模块不通过。
+- `warning`：两种情况。一种是“应当”；另一种是程序只能用启发式发现的“必须”（例如跨页断段 SBP-SRC-003、占位 `alt` SBP-FIG-005），报出的是疑似违反，由人或 AI 复核，确认是例外时写入 `[[lint.allow]]`。warning 不影响通过。
+- `info`：只作提示。
+- 没有对应规则的“必须”由人工复核，条文中会写明（例如 5.1 的发布后稳定性）。
+
+规则 ID 一经发布不复用，也不改变含义。SBP-EPUB-* 只在检查 EPUB 时出现。每条规则在本页有同名锚点（例 `#SBP-NOTE-003`）。
+
+| 规则 | 模块 | 严重程度 | 内容 |
 | --- | --- | --- | --- |
-| SBP-PKG-001 | 1 | error | book.toml 缺失或缺少必填字段 |
-| SBP-PKG-002 | 1 | error | spine 中的文件不存在 |
-| SBP-PKG-003 | 1 | error | 文件名不符合命名规则或使用保留名 |
-| SBP-PKG-004 | 1 | error | 图片引用的文件不存在 |
-| SBP-PKG-005 | 1 | warning | images/ 中有未被引用的文件 |
-| SBP-PKG-006 | 1 | warning | 源目录中有 spine 之外的内容文档 |
-| SBP-PKG-007 | 1 | error | corrections.toml 格式不符：每条修正需要 original、corrected、basis |
-| SBP-PKG-008 | 1 | warning | 书目元数据不全：缺少 publisher、date、identifier、description、category 或 cover |
-| SBP-PKG-009 | 1 | error | 书目元数据无效：cover 文件不存在或格式不符，category 不在 categories.tsv 中 |
-| SBP-DOC-001 | 0 | error | XML 不良构 |
-| SBP-DOC-002 | 1 | error | 根元素、命名空间或 lang 不符合要求 |
-| SBP-DOC-003 | 1 | error | head 含有 meta、title 以外的元素 |
-| SBP-DOC-004 | 1 | error | body 不是恰好一个顶层 section |
-| SBP-DOC-005 | 1 | error | 顶层 section 缺少文档类型或类型不在词表中 |
-| SBP-ELM-001 | 1 | error | 元素不在白名单中 |
-| SBP-ELM-002 | 1 | error | 使用 style 属性 |
-| SBP-ELM-003 | 1 | error | 属性不在白名单中 |
-| SBP-ELM-004 | 1 | error | 类名不在 SBP 词表中，也不是 x- 扩展 |
-| SBP-ELM-005 | 1 | error | 无语义的 div/span 包装 |
-| SBP-ELM-006 | 1 | error | 源文件中出现 role 或 aria-* |
-| SBP-ELM-007 | 1 | warning | 空段落或只有空白的块元素 |
-| SBP-ELM-008 | 1 | error | br 出现在允许位置之外 |
-| SBP-ELM-009 | 1 | error | epub:type 值不在词表中或用在错误的元素上 |
-| SBP-ELM-010 | 1 | error | 源文件中出现构建器专用类名 sbp-autospace |
-| SBP-ELM-011 | 1 | error | 只能包含行内内容的元素（p、h1–h4、dt、caption）中嵌套了块元素 |
-| SBP-ELM-012 | 1 | error | class 属性为空 |
-| SBP-STR-001 | 1 | error | section 的第一个元素不是标题 |
-| SBP-STR-002 | 1 | error | 标题级别与 section 嵌套深度不一致 |
-| SBP-STR-003 | 1 | error | 一个 section 有多个自己的标题 |
-| SBP-STR-004 | 1 | error | id 重复 |
-| SBP-STR-005 | 1 | error | 内部链接指向不存在的文档或锚点 |
-| SBP-STR-006 | 1 | warning | aside 没有 epub:type |
-| SBP-STR-007 | 1 | warning | 文档标题重复（含编号） |
-| SBP-FIG-001 | 1 | error | img 缺少 alt 属性 |
-| SBP-FIG-002 | 1 | error | figcaption 多于一个或位置错误 |
-| SBP-FIG-003 | 1 | error | caption 不是 table 的第一个子元素 |
-| SBP-FIG-004 | 1 | warning | figure 中没有图片、表格、公式或代码 |
-| SBP-FIG-005 | 1 | warning | alt 是占位文字、书眉或页码，没有说明图的内容 |
-| SBP-LIST-001 | 1 | warning | ol 的条目文字开头又写了标号（编号重复） |
-| SBP-LIST-002 | 1 | warning | 连续三个以上段落以顺序标号开头，疑似未写成列表 |
-| SBP-LIST-003 | 1 | error | ol 或 ul 的直接子元素不是 li，或 li 不在 ol/ul 中（XHTML 内容模型不允许） |
-| SBP-NOTE-001 | 1 | error | 注号不是 a，或指向的不是注释 |
-| SBP-NOTE-002 | 1 | error | 注释没有被任何注号引用 |
-| SBP-NOTE-003 | 1 | error | 注释中有指回正文的链接 |
-| SBP-NOTE-004 | 1 | error | 尾注不在 endnotes 文档的 ol > li 中 |
-| SBP-CTL-001 | 1 | error | 正文中出现制作控件文字 |
-| SBP-CTL-002 | 1 | error | pagebreak 不为空，或缺少 id/title |
-| SBP-CTL-003 | 1 | error | 链接指向原件页面（PDF 页码等） |
-| SBP-CTL-004 | 1 | error | pagebreak 的 title 不是印刷页码 |
-| SBP-CTL-005 | 1 | error | alt 或 title 中含有制作信息（PDF 页码、原页等） |
-| SBP-SRC-001 | 1 | warning | 转换时删除了未经复核的出版社 class（book.toml [conversion]） |
-| SBP-SRC-002 | 1 | error | 正文中有 OCR 或程序的原始数据（如 {'bbox': …}） |
-| SBP-SRC-003 | 1 | warning | 段落疑似在原书换页处被切断 |
-| SBP-SRC-004 | 1 | warning | 位置由转换器推断（sbp-inferred），需要人工复核 |
-| SBP-SRC-005 | 1 | warning | [conversion] 没有记录原件的 input_sha256 |
-| SBP-ZH-001 | 2 | error | 中文与西文、数字之间或中文标点两侧有空格 |
-| SBP-ZH-002 | 2 | warning | 中文语境中使用半角标点 |
-| SBP-ZH-003 | 2 | warning | 中文语境中使用直引号 |
-| SBP-ZH-004 | 2 | warning | 省略号、破折号写法不规范 |
-| SBP-ZH-005 | 2 | warning | 文字中间有孤立的全角空格（可能是转码缺字或注号残留） |
-| SBP-ZH-006 | 2 | warning | 成对括号宽度不一致（一半全角、一半半角） |
+| <a id="SBP-PKG-001"></a>SBP-PKG-001 | core | error | book.toml 缺失或缺少必填字段 |
+| <a id="SBP-PKG-002"></a>SBP-PKG-002 | core | error | spine 中的文件不存在 |
+| <a id="SBP-PKG-003"></a>SBP-PKG-003 | core | error | 文件名不符合命名规则或使用保留名；图片文件名只有大小写不同 |
+| <a id="SBP-PKG-004"></a>SBP-PKG-004 | core | error | 图片引用的文件不存在 |
+| <a id="SBP-PKG-005"></a>SBP-PKG-005 | core | warning | images/ 中有未被引用的文件 |
+| <a id="SBP-PKG-006"></a>SBP-PKG-006 | core | warning | 源目录中有 spine 之外的内容文档 |
+| <a id="SBP-PKG-007"></a>SBP-PKG-007 | core | error | corrections.toml 格式不符：每条修正需要 original、corrected、basis |
+| <a id="SBP-PKG-008"></a>SBP-PKG-008 | core | warning | 书目元数据不全：缺少 publisher、date、identifier、description、category 或 cover |
+| <a id="SBP-PKG-009"></a>SBP-PKG-009 | core | error | 书目元数据无效：cover 文件不存在或格式不符，category 不在 categories.tsv 中 |
+| <a id="SBP-PKG-010"></a>SBP-PKG-010 | core | error | [rights] 或 [sbp] modules 的值无效 |
+| <a id="SBP-DOC-001"></a>SBP-DOC-001 | core | error | XML 不良构 |
+| <a id="SBP-DOC-002"></a>SBP-DOC-002 | core | error | 根元素、命名空间或 lang 不符合要求 |
+| <a id="SBP-DOC-003"></a>SBP-DOC-003 | core | error | head 含有 meta、title 以外的元素 |
+| <a id="SBP-DOC-004"></a>SBP-DOC-004 | core | error | body 不是恰好一个顶层 section |
+| <a id="SBP-DOC-005"></a>SBP-DOC-005 | core | error | 顶层 section 缺少文档类型或类型不在词表中 |
+| <a id="SBP-ELM-001"></a>SBP-ELM-001 | core | error | 元素不在白名单中，或 svg 不在 figure 内 |
+| <a id="SBP-ELM-002"></a>SBP-ELM-002 | core | error | 使用 style 属性 |
+| <a id="SBP-ELM-003"></a>SBP-ELM-003 | core | error | 属性不在白名单中 |
+| <a id="SBP-ELM-004"></a>SBP-ELM-004 | core | error | 类名不在 SBP 词表中，也不是 x- 扩展 |
+| <a id="SBP-ELM-005"></a>SBP-ELM-005 | core | error | 无语义的 div/span 包装 |
+| <a id="SBP-ELM-006"></a>SBP-ELM-006 | core | error | 源文件中出现 role 或 aria-* |
+| <a id="SBP-ELM-007"></a>SBP-ELM-007 | core | warning | 空段落或只有空白的块元素 |
+| <a id="SBP-ELM-008"></a>SBP-ELM-008 | core | error | br 出现在允许位置之外 |
+| <a id="SBP-ELM-009"></a>SBP-ELM-009 | core | error | epub:type 值不在词表中或用在错误的元素上 |
+| <a id="SBP-ELM-010"></a>SBP-ELM-010 | core | error | 源文件中出现构建器专用的类名或 id（sbp-autospace、sbp-latin、sbp-h<数字>） |
+| <a id="SBP-ELM-011"></a>SBP-ELM-011 | core | error | 只能包含行内内容的元素（p、h1–h4、dt、caption）中嵌套了块元素 |
+| <a id="SBP-ELM-012"></a>SBP-ELM-012 | core | error | class 属性为空 |
+| <a id="SBP-STR-001"></a>SBP-STR-001 | core | error | section 的第一个元素不是标题 |
+| <a id="SBP-STR-002"></a>SBP-STR-002 | core | error | 标题级别与 section 嵌套深度不一致 |
+| <a id="SBP-STR-003"></a>SBP-STR-003 | core | error | 一个 section 有多个自己的标题 |
+| <a id="SBP-STR-004"></a>SBP-STR-004 | core | error | id 重复 |
+| <a id="SBP-STR-005"></a>SBP-STR-005 | core | error | 内部链接指向不存在的文档或锚点 |
+| <a id="SBP-STR-006"></a>SBP-STR-006 | core | warning | aside 没有 epub:type |
+| <a id="SBP-STR-007"></a>SBP-STR-007 | core | warning | 文档标题重复（含编号） |
+| <a id="SBP-FIG-001"></a>SBP-FIG-001 | core | error | img 缺少 alt 属性 |
+| <a id="SBP-FIG-002"></a>SBP-FIG-002 | core | error | figcaption 多于一个或位置错误 |
+| <a id="SBP-FIG-003"></a>SBP-FIG-003 | core | error | caption 不是 table 的第一个子元素 |
+| <a id="SBP-FIG-004"></a>SBP-FIG-004 | core | warning | figure 中没有图片、表格、公式或代码 |
+| <a id="SBP-FIG-005"></a>SBP-FIG-005 | core | warning | alt 是占位文字、书眉或页码，没有说明图的内容 |
+| <a id="SBP-LIST-001"></a>SBP-LIST-001 | core | warning | ol 的条目文字开头又写了标号（编号重复） |
+| <a id="SBP-LIST-002"></a>SBP-LIST-002 | core | warning | 连续三个以上段落以顺序标号开头，疑似未写成列表 |
+| <a id="SBP-LIST-003"></a>SBP-LIST-003 | core | error | ol 或 ul 的直接子元素不是 li，或 li 不在 ol/ul 中（XHTML 内容模型不允许） |
+| <a id="SBP-NOTE-001"></a>SBP-NOTE-001 | core | error | 注号不是 a，或指向的不是注释 |
+| <a id="SBP-NOTE-002"></a>SBP-NOTE-002 | core | error | 注释没有被任何注号引用 |
+| <a id="SBP-NOTE-003"></a>SBP-NOTE-003 | core | error | 注释中有指回正文的链接 |
+| <a id="SBP-NOTE-004"></a>SBP-NOTE-004 | core | error | 尾注不在 endnotes 文档的 ol > li 中 |
+| <a id="SBP-CTL-001"></a>SBP-CTL-001 | core | error | 正文中出现制作控件文字 |
+| <a id="SBP-CTL-002"></a>SBP-CTL-002 | core | error | pagebreak 不为空，或缺少 id/title |
+| <a id="SBP-CTL-003"></a>SBP-CTL-003 | core | error | 链接指向原件页面（PDF 页码等） |
+| <a id="SBP-CTL-004"></a>SBP-CTL-004 | core | error | pagebreak 的 title 不是印刷页码 |
+| <a id="SBP-CTL-005"></a>SBP-CTL-005 | core | error | alt 或 title 中含有制作信息（PDF 页码、原页等） |
+| <a id="SBP-SRC-001"></a>SBP-SRC-001 | core | warning | 转换时删除了未经复核的出版社 class（book.toml [conversion]） |
+| <a id="SBP-SRC-002"></a>SBP-SRC-002 | core | error | 正文中有 OCR 或程序的原始数据（如 {'bbox': …}） |
+| <a id="SBP-SRC-003"></a>SBP-SRC-003 | core | warning | 段落疑似在原书换页处被切断 |
+| <a id="SBP-SRC-004"></a>SBP-SRC-004 | core | warning | 位置由转换器推断（sbp-inferred），需要人工复核 |
+| <a id="SBP-SRC-005"></a>SBP-SRC-005 | core | warning | [conversion] 没有记录原件的 input_sha256 |
+| <a id="SBP-ZH-001"></a>SBP-ZH-001 | zh | error | 中文与西文、数字之间或中文标点两侧有空格 |
+| <a id="SBP-ZH-002"></a>SBP-ZH-002 | zh | warning | 中文语境中使用半角标点 |
+| <a id="SBP-ZH-003"></a>SBP-ZH-003 | zh | warning | 中文语境中使用直引号 |
+| <a id="SBP-ZH-004"></a>SBP-ZH-004 | zh | warning | 省略号、破折号写法不规范 |
+| <a id="SBP-ZH-005"></a>SBP-ZH-005 | zh | warning | 文字中间有孤立的全角空格（可能是转码缺字或注号残留） |
+| <a id="SBP-ZH-006"></a>SBP-ZH-006 | zh | warning | 成对括号宽度不一致（一半全角、一半半角） |
+| <a id="SBP-A11Y-001"></a>SBP-A11Y-001 | a11y | warning | 图片的 alt 为空，且不在带图注的 figure 内：需确认是装饰图 |
+| <a id="SBP-A11Y-002"></a>SBP-A11Y-002 | a11y | error | 表格没有 th 表头单元格 |
+| <a id="SBP-ANC-001"></a>SBP-ANC-001 | anchors | error | 可寻址元素（标题、段落、列表项、图、表、注释等）缺少 id |
+| <a id="SBP-EPUB-001"></a>SBP-EPUB-001 | core | error | EPUB 中没有 SBP 声明：缺少 META-INF/sbp/book.toml 或 OPF 的 sbp:version |
+| <a id="SBP-EPUB-002"></a>SBP-EPUB-002 | core | error | OPF 的阅读顺序与 book.toml 的 spine 不一致 |
+| <a id="SBP-EPUB-003"></a>SBP-EPUB-003 | core | error | EPUB 含有脚本或远程资源 |
+| <a id="SBP-EPUB-004"></a>SBP-EPUB-004 | core | error | role 与 epub:type 不一致（role 只能按 11.1 的映射表生成） |
 
-## 11. 构建器生成的内容
+## 11. 构建：从 SBP 源到 SBP EPUB
 
 下列内容由构建器根据源文件生成，源文件不得手写，以保证单一来源：
 
 | 内容 | 生成依据 |
 | --- | --- |
-| DPUB-ARIA `role` | `epub:type`（尾注所在的 `section` 为 `doc-endnotes`；`li` 不加角色） |
+| DPUB-ARIA `role` | `epub:type`，按 11.1 的映射表 |
 | EPUB 导航文档（toc） | 各文档的标题；`h1` 为一级，`h2` 为二级；有 `sbp-num` 时显示在标题前 |
 | 页码表（page-list） | `span[epub:type=pagebreak]` 的 `title` |
 | landmarks | 第一个正文类型的文档 |
 | 中西文间距 | HTML：CSS `text-autospace`；EPUB：在边界插入 `span.sbp-autospace`（内含 U+2005），并关闭 `text-autospace` 以免重复 |
-| 无障碍元数据 | `accessMode`、`accessibilityFeature`（结构导航、目录、阅读顺序、有页码时加页码导航）、`accessibilityHazard`、`accessibilitySummary` |
+| 西文撇号 | 中文文本里西文字母之间的 `’` 包成 `span.sbp-latin`，由主题指定西文字体 |
+| SBP 声明 | `[sbp] version` 与 `modules`，写进 OPF（11.2） |
+| 权利声明 | `[rights]`，写成 `dc:rights` 与 TDMRep 属性（2.1） |
+| 无障碍元数据 | `accessMode`；`accessModeSufficient`（6.2）；`accessibilityFeature`（结构导航、目录、阅读顺序，有页码时加页码导航）；`accessibilityHazard`；`accessibilitySummary` |
 | 样式表链接、图片懒加载等 | 主题与输出格式 |
 | 有序列表的标号 | `ol` 的 `type`、`start`、`li@value` |
 
-## 12. 修订记录
+`accessibilityHazard` 的依据：元素白名单不含音频、视频和脚本，所以没有声音和运动模拟方面的风险，写 `none`。书中有 GIF、APNG 或 WebP 图片时可能含动画，改写为 `noSoundHazard`、`noMotionSimulationHazard`、`unknownFlashingHazard`。
+
+### 11.1 `epub:type` 到 DPUB-ARIA 的映射
+
+| `epub:type` | `role` | 写在哪些元素上 |
+| --- | --- | --- |
+| `acknowledgments` | `doc-acknowledgments` | `section` |
+| `afterword` | `doc-afterword` | `section` |
+| `appendix` | `doc-appendix` | `section` |
+| `bibliography` | `doc-bibliography` | `section` |
+| `chapter` | `doc-chapter` | `section` |
+| `colophon` | `doc-colophon` | `section` |
+| `conclusion` | `doc-conclusion` | `section` |
+| `credit` | `doc-credit` | `p` `span` |
+| `dedication` | `doc-dedication` | `section` |
+| `endnotes` | `doc-endnotes` | `section` |
+| `epigraph` | `doc-epigraph` | `section` `blockquote` |
+| `epilogue` | `doc-epilogue` | `section` |
+| `example` | `doc-example` | `section` `aside` `div` |
+| `footnote` | `doc-footnote` | `aside` |
+| `foreword` | `doc-foreword` | `section` |
+| `glossary` | `doc-glossary` | `section` |
+| `index` | `doc-index` | `section` |
+| `introduction` | `doc-introduction` | `section` |
+| `noteref` | `doc-noteref` | `a` |
+| `notice` | `doc-notice` | `aside` |
+| `pagebreak` | `doc-pagebreak` | `span` |
+| `part` | `doc-part` | `section` |
+| `preface` | `doc-preface` | `section` |
+| `prologue` | `doc-prologue` | `section` |
+| `pullquote` | `doc-pullquote` | `aside` `blockquote` |
+| `subtitle` | `doc-subtitle` | `p` `span` |
+| `tip` | `doc-tip` | `aside` |
+
+- 一个元素有多个 `epub:type` 值时，取第一个有对应角色的值。
+- 没有对应角色、不写 `role` 的类型：`titlepage`、`halftitlepage`、`copyright-page`、`contributors`、`sidebar`、`subchapter`、`practice`、`practices`、`learning-objectives`、`summary`、`frontmatter`、`bodymatter`、`backmatter` 和全部 `index-*`。
+- `endnote`（`li`）不写角色：`doc-endnote` 在 DPUB-ARIA 1.1 中已废弃，尾注所在的 `section` 写 `doc-endnotes`。
+- `pagebreak` 另写 `aria-label`，值取 `title`。
+- 机读版本在 `vocab.json` 的 `roles` 中。
+
+### 11.2 SBP EPUB 的包结构与还原
+
+- OPF 与内容文档在同一目录；内容文档沿用源文件名；图片在 `images/`；封面是 `cover.<扩展名>`；导航文档是 `nav.xhtml`。
+- OPF 的 `package` 元素声明前缀 `sbp: https://ubik42.github.io/semantic-book-profile/ns#`，`metadata` 中写：
+
+```xml
+<meta property="sbp:version">0.7</meta>
+<meta property="sbp:modules">core zh</meta>
+```
+
+- `META-INF/sbp/book.toml` 是源目录 `book.toml` 的原样副本；有修正记录时，`META-INF/sbp/corrections.toml` 同样随包分发。缺少声明时 lint 报 SBP-EPUB-001。
+- OPF 的阅读顺序与 `book.toml` 的 `spine` 相同（SBP-EPUB-002）。
+- 包内没有脚本和远程资源（SBP-EPUB-003）。样式表和字体由主题决定，不在 SBP 的检查范围内。
+- 还原：从内容文档中去掉下列节点，得到的文档必须与源文件相同：
+  - `head` 中的样式表 `link`；
+  - `span.sbp-autospace`，连同其中的空白字符；
+  - `span.sbp-latin` 的标签（保留其中的文字）；
+  - 全部 `role`，以及 `pagebreak` 上的 `aria-label`；
+  - 标题上形如 `sbp-h<数字>` 的 `id`。
+- 还原前，每个元素的 `role` 必须等于 11.1 的映射结果（SBP-EPUB-004）。
+- `sbp_lint.py book.epub` 按上述步骤还原后检查。
+- `book.toml` 中有 `source` 说明和 `[conversion]`（原件文件名与 sha256）。公开分发 EPUB 之前，应当确认其中没有不该公开的信息。
+
+## 12. 规范文本与内容单元
+
+读书的程序（检索、摘要、引用定位）需要从一本书得到同一份文字，不论它拿到的是 SBP 源还是 SBP EPUB，也不论用什么语言实现。本节规定这份文字。参考实现是 `sbp_text.py`。
+
+### 12.1 规范文本
+
+一个元素的规范文本按下列步骤得到：
+
+1. 按文档顺序连接元素内的文字，下列内容不计入：
+   - 构建器生成的 `span.sbp-autospace`（整个去掉）；`span.sbp-latin` 只去掉标签；
+   - 注号 `a[epub:type=noteref]` 和页码锚点 `span[epub:type=pagebreak]`；
+   - 注音的 `rt`、`rp`；
+   - 嵌套的块元素，它们是独立的内容单元（12.2）。
+2. `br` 记为换行符 U+000A；`img` 记为它的 `alt`；`math` 记为 `alttext` 属性，没有该属性时记为其中的文字；`svg` 不产生文字。
+3. `pre` 的文字原样保留，只去掉首尾的换行。其他元素：`br` 分出的每一行中，连续的空白（含源文件里的换行）折叠为一个空格，去掉行首行尾的空白，去掉空行。
+4. 结果做 Unicode NFC 规范化。
+
+`table` 的规范文本：每个 `tr` 一行，单元格之间用制表符 U+0009 分隔；单元格内的块元素之间用一个空格分隔。
+
+### 12.2 内容单元
+
+一本书按阅读顺序（`spine` 的顺序，文档内按文档顺序）切成内容单元。下列元素各成一个单元；规范文本为空的单元不输出，图片除外。
+
+| 元素 | `kind` |
+| --- | --- |
+| `h1`–`h4` | `heading` |
+| `p`、`address` | `paragraph` |
+| `li` | `list-item` |
+| `dt` / `dd` | `term` / `definition` |
+| `pre` | `code` |
+| `figcaption`、`caption` | `caption` |
+| `table` | `table` |
+| `img` | `image`；行内图片不单独成单元，它的 `alt` 属于所在单元 |
+
+表格整体是一个单元，内部不再切分。
+
+每个单元带下列字段：
+
+| 字段 | 内容 |
+| --- | --- |
+| `doc` | 文档文件名 |
+| `id` | 元素的 `id`，没有时为 `null`；`doc` 与 `id` 合起来就是 5.1 的地址 |
+| `kind` | 见上表 |
+| `text` | 规范文本（12.1） |
+| `context` | 祖先容器的角色，由外到内。每个祖先取 `epub:type` 的第一个值；没有时取它的 SBP 类名或扩展类名；两者都没有的 `blockquote`、`figure`、`ol`、`ul`、`dl` 取元素名 |
+| `headings` | 所在各级 `section` 的标题，由外到内 |
+| `page` | 单元开始处的印刷页码，即此前最近一个 `pagebreak` 的 `title`，跨文档延续；此前没有页码锚点时为 `null` |
+| `lang` | 生效的语言标签，小写 |
+| `level` | 标题级别，只用于 `heading` |
+| `src` | 图片路径，只用于 `image` |
+| `notes` | 单元内各注号指向的注释地址，没有注号时不写 |
+| `inferred` | 单元内有 `sbp-inferred` 标记时为 `true`，否则不写 |
+
+- 交换格式是 JSON Lines：每行一个单元，UTF-8。
+- 用法示例：去掉 `context` 中含 `footnote`、`endnotes` 的单元，得到不含注释的正文；按 `headings` 聚合，得到按章节的切分；`doc`、`id` 和 `page` 构成一条引文的出处。
+
+## 13. 修订记录
+
+- v0.7（2026-12-19）：面向交换与机器读取的修订。规定两个一致性对象：SBP 源与 SBP EPUB，EPUB 携带 SBP 声明和修正记录，可以还原成源并用同一套规则检查（第 1 节、11.2）；一致性等级改为核心加模块 `zh`、`a11y`、`anchors`（第 10 节）；新增锚点（5.1）、无障碍模块（6.2）、权利声明 `[rights]`（2.1）、`epub:type` 到 DPUB-ARIA 的映射表（11.1，新增 `notice` → `doc-notice`）、规范文本与内容单元（第 12 节）；说明严重程度与“必须”“应当”的对应；`accessibilityHazard` 与 `accessModeSufficient` 改为按内容推出；`sbp-latin` 与 `sbp-h<数字>` 列为构建器专用。新增 8 条规则：SBP-PKG-010、SBP-A11Y-001/002、SBP-ANC-001、SBP-EPUB-001～004，共 69 条（0.6.1、0.6.2 记载的 60 条少计了 1 条，实际是 61 条）。
 
 - v0.6.2（2026-12-15）：根据《关卡设计的建筑学方法》修订。尾注按原书注号分组（第 7 节）；SBP-LIST-003 同时检查 li 不在 ol/ul 中的情况（规则数不变）。
 - v0.6.1（2026-11-29）：书目元数据。book.toml 增加 `edition`、`series`、`series_index`、`category`、`subjects`、`description`、`cover`、`original_date`；`date` 明确为本版出版时间；构建器写入 OPF 与 HTML 首页；新增 SBP-PKG-008、009（共 60 条）。

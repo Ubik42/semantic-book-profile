@@ -26,7 +26,9 @@
 | 任务 | 命令 |
 | --- | --- |
 | 任意 EPUB → SBP | `python tools/sbp_from_epub.py <book.epub> --id <id>`（映射表默认 `maps/<id>.sbp-map.toml`） |
-| 检查 | `python tools/sbp_lint.py work/<id>/source [--json out.json]`；`--list-rules` 输出规则表 |
+| 检查 | `python tools/sbp_lint.py <work/<id>/source 或 book.epub> [--modules zh,a11y,anchors] [--json out.json]`；模块默认取 `book.toml` 的声明；`--list-rules` 输出规则表，`--dump-vocab` 输出机读词表 |
+| 规范文本与内容单元 | `python tools/sbp_text.py <work/<id>/source 或 book.epub> [--format jsonl\|text] [--out FILE]`（SBP 第 12 节） |
+| 锚点 | `python tools/sbp_anchors.py assign work/<id>/source` 给没有 `id` 的可寻址元素分配 `id`，并在 `book.toml` 声明 `anchors`；`python tools/sbp_anchors.py diff <旧版> <新版>` 检查已发布的 `id` 是否保留（SBP 5.1） |
 | 文字覆盖（EPUB 输入） | `python tools/sbp_coverage.py <input.epub> work/<id>/source [--changes]` |
 | 单独构建 | `python tools/sbp_build.py work/<id>/source --format html\|epub\|both [--front front.html] --check` |
 

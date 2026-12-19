@@ -2190,7 +2190,7 @@ def write_source(units, out, book, level=2, report_path=None, extra_report=None,
         (out / u['name']).write_bytes(serialize_unit(u))
     book = dict(book)
     book['spine'] = [u['name'] for u in units]
-    lines = ['[sbp]', 'version = "0.6"', f'level = {level}', '', '[book]']
+    lines = ['[sbp]', f'version = "{L.SPEC_VERSION}"', f'modules = {toml_value(L.modules_from_level(level))}', '', '[book]']
     lines += [f'{k} = {toml_value(v)}' for k, v in book.items() if v not in (None, '', [])]
     unrev = unreviewed_drops(conf)
     lines += ['', '[conversion]', f'dropped_class_kinds = {len(STATS["dropped_class"])}',

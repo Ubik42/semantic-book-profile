@@ -1,0 +1,762 @@
+{
+ "sbp_version": "0.7",
+ "modules": [
+  "core",
+  "zh",
+  "a11y",
+  "anchors"
+ ],
+ "elements": {
+  "structure": [
+   "aside",
+   "h1",
+   "h2",
+   "h3",
+   "h4",
+   "header",
+   "section"
+  ],
+  "block": [
+   "address",
+   "blockquote",
+   "caption",
+   "col",
+   "colgroup",
+   "dd",
+   "div",
+   "dl",
+   "dt",
+   "figcaption",
+   "figure",
+   "hr",
+   "li",
+   "ol",
+   "p",
+   "pre",
+   "table",
+   "tbody",
+   "td",
+   "tfoot",
+   "th",
+   "thead",
+   "tr",
+   "ul"
+  ],
+  "inline": [
+   "a",
+   "abbr",
+   "b",
+   "bdi",
+   "br",
+   "cite",
+   "code",
+   "dfn",
+   "em",
+   "i",
+   "img",
+   "kbd",
+   "mark",
+   "q",
+   "rp",
+   "rt",
+   "ruby",
+   "s",
+   "samp",
+   "small",
+   "span",
+   "strong",
+   "sub",
+   "sup",
+   "time",
+   "var"
+  ],
+  "foreign": [
+   "math",
+   "svg"
+  ]
+ },
+ "attributes": {
+  "global": [
+   "class",
+   "dir",
+   "epub:type",
+   "id",
+   "lang",
+   "title",
+   "xml:lang"
+  ],
+  "a": [
+   "href"
+  ],
+  "blockquote": [
+   "cite"
+  ],
+  "col": [
+   "span"
+  ],
+  "colgroup": [
+   "span"
+  ],
+  "img": [
+   "alt",
+   "height",
+   "src",
+   "width"
+  ],
+  "li": [
+   "value"
+  ],
+  "ol": [
+   "reversed",
+   "start",
+   "type"
+  ],
+  "q": [
+   "cite"
+  ],
+  "td": [
+   "colspan",
+   "headers",
+   "rowspan"
+  ],
+  "th": [
+   "colspan",
+   "headers",
+   "rowspan",
+   "scope"
+  ],
+  "time": [
+   "datetime"
+  ]
+ },
+ "epub_type": {
+  "document": [
+   "acknowledgments",
+   "afterword",
+   "appendix",
+   "bibliography",
+   "chapter",
+   "colophon",
+   "conclusion",
+   "contributors",
+   "copyright-page",
+   "dedication",
+   "endnotes",
+   "epigraph",
+   "epilogue",
+   "foreword",
+   "glossary",
+   "halftitlepage",
+   "index",
+   "introduction",
+   "part",
+   "preface",
+   "prologue",
+   "titlepage"
+  ],
+  "section": [
+   "example",
+   "learning-objectives",
+   "practice",
+   "practices",
+   "subchapter",
+   "summary"
+  ],
+  "a": [
+   "noteref"
+  ],
+  "aside": [
+   "example",
+   "footnote",
+   "notice",
+   "pullquote",
+   "sidebar",
+   "tip"
+  ],
+  "blockquote": [
+   "epigraph",
+   "pullquote"
+  ],
+  "body": [
+   "backmatter",
+   "bodymatter",
+   "frontmatter"
+  ],
+  "div": [
+   "example",
+   "practice"
+  ],
+  "p": [
+   "credit",
+   "subtitle"
+  ],
+  "span": [
+   "credit",
+   "pagebreak",
+   "subtitle"
+  ],
+  "li": [
+   "endnote"
+  ],
+  "index": [
+   "index-entry",
+   "index-entry-list",
+   "index-group",
+   "index-headnotes",
+   "index-locator",
+   "index-locator-list",
+   "index-locator-range",
+   "index-term",
+   "index-xref-preferred",
+   "index-xref-related"
+  ]
+ },
+ "headingless_documents": [
+  "colophon",
+  "copyright-page",
+  "dedication",
+  "epigraph",
+  "halftitlepage"
+ ],
+ "classes": [
+  "sbp-affiliation",
+  "sbp-byline",
+  "sbp-direction",
+  "sbp-drama",
+  "sbp-indent-1",
+  "sbp-indent-2",
+  "sbp-indent-3",
+  "sbp-inferred",
+  "sbp-keypoint",
+  "sbp-label",
+  "sbp-labeled",
+  "sbp-line",
+  "sbp-num",
+  "sbp-original",
+  "sbp-signature",
+  "sbp-speaker",
+  "sbp-speech",
+  "sbp-terms",
+  "sbp-verbatim",
+  "sbp-verse"
+ ],
+ "builder_classes": [
+  "sbp-autospace",
+  "sbp-latin"
+ ],
+ "builder_id_pattern": "^sbp-h\\d+$",
+ "extension_class_prefix": "x-",
+ "addressable_elements": [
+  "aside",
+  "dd",
+  "dt",
+  "figure",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "li",
+  "p",
+  "pre",
+  "table"
+ ],
+ "roles": {
+  "by_epub_type": {
+   "acknowledgments": "doc-acknowledgments",
+   "afterword": "doc-afterword",
+   "appendix": "doc-appendix",
+   "bibliography": "doc-bibliography",
+   "chapter": "doc-chapter",
+   "colophon": "doc-colophon",
+   "conclusion": "doc-conclusion",
+   "credit": "doc-credit",
+   "dedication": "doc-dedication",
+   "endnotes": "doc-endnotes",
+   "epigraph": "doc-epigraph",
+   "epilogue": "doc-epilogue",
+   "example": "doc-example",
+   "footnote": "doc-footnote",
+   "foreword": "doc-foreword",
+   "glossary": "doc-glossary",
+   "index": "doc-index",
+   "introduction": "doc-introduction",
+   "noteref": "doc-noteref",
+   "notice": "doc-notice",
+   "pagebreak": "doc-pagebreak",
+   "part": "doc-part",
+   "preface": "doc-preface",
+   "prologue": "doc-prologue",
+   "pullquote": "doc-pullquote",
+   "subtitle": "doc-subtitle",
+   "tip": "doc-tip"
+  },
+  "allowed_on": {
+   "a": [
+    "doc-noteref"
+   ],
+   "aside": [
+    "doc-example",
+    "doc-footnote",
+    "doc-notice",
+    "doc-pullquote",
+    "doc-tip"
+   ],
+   "blockquote": [
+    "doc-epigraph",
+    "doc-pullquote"
+   ],
+   "div": [
+    "doc-example"
+   ],
+   "p": [
+    "doc-credit",
+    "doc-subtitle"
+   ],
+   "span": [
+    "doc-credit",
+    "doc-pagebreak",
+    "doc-subtitle"
+   ]
+  },
+  "section_without_role": [
+   "contributors",
+   "copyright-page",
+   "halftitlepage",
+   "titlepage"
+  ]
+ },
+ "rights": {
+  "status": [
+   "copyrighted",
+   "licensed",
+   "public-domain"
+  ],
+  "distribution": [
+   "personal",
+   "public"
+  ],
+  "tdm": [
+   "allowed",
+   "reserved"
+  ],
+  "license": "string",
+  "holder": "string",
+  "tdm_policy": "string"
+ },
+ "rules": [
+  {
+   "id": "SBP-PKG-001",
+   "module": "core",
+   "severity": "error",
+   "message": "book.toml 缺失或缺少必填字段"
+  },
+  {
+   "id": "SBP-PKG-002",
+   "module": "core",
+   "severity": "error",
+   "message": "spine 中的文件不存在"
+  },
+  {
+   "id": "SBP-PKG-003",
+   "module": "core",
+   "severity": "error",
+   "message": "文件名不符合命名规则或使用保留名；图片文件名只有大小写不同"
+  },
+  {
+   "id": "SBP-PKG-004",
+   "module": "core",
+   "severity": "error",
+   "message": "图片引用的文件不存在"
+  },
+  {
+   "id": "SBP-PKG-005",
+   "module": "core",
+   "severity": "warning",
+   "message": "images/ 中有未被引用的文件"
+  },
+  {
+   "id": "SBP-PKG-006",
+   "module": "core",
+   "severity": "warning",
+   "message": "源目录中有 spine 之外的内容文档"
+  },
+  {
+   "id": "SBP-PKG-007",
+   "module": "core",
+   "severity": "error",
+   "message": "corrections.toml 格式不符：每条修正需要 original、corrected、basis"
+  },
+  {
+   "id": "SBP-PKG-008",
+   "module": "core",
+   "severity": "warning",
+   "message": "书目元数据不全：缺少 publisher、date、identifier、description、category 或 cover"
+  },
+  {
+   "id": "SBP-PKG-009",
+   "module": "core",
+   "severity": "error",
+   "message": "书目元数据无效：cover 文件不存在或格式不符，category 不在 spec/categories.tsv 中"
+  },
+  {
+   "id": "SBP-PKG-010",
+   "module": "core",
+   "severity": "error",
+   "message": "[rights] 或 [sbp] modules 的值无效"
+  },
+  {
+   "id": "SBP-DOC-001",
+   "module": "core",
+   "severity": "error",
+   "message": "XML 不良构"
+  },
+  {
+   "id": "SBP-DOC-002",
+   "module": "core",
+   "severity": "error",
+   "message": "根元素、命名空间或 lang 不符合要求"
+  },
+  {
+   "id": "SBP-DOC-003",
+   "module": "core",
+   "severity": "error",
+   "message": "head 含有 meta、title 以外的元素"
+  },
+  {
+   "id": "SBP-DOC-004",
+   "module": "core",
+   "severity": "error",
+   "message": "body 不是恰好一个顶层 section"
+  },
+  {
+   "id": "SBP-DOC-005",
+   "module": "core",
+   "severity": "error",
+   "message": "顶层 section 缺少文档类型或类型不在词表中"
+  },
+  {
+   "id": "SBP-ELM-001",
+   "module": "core",
+   "severity": "error",
+   "message": "元素不在白名单中，或 svg 不在 figure 内"
+  },
+  {
+   "id": "SBP-ELM-002",
+   "module": "core",
+   "severity": "error",
+   "message": "使用 style 属性"
+  },
+  {
+   "id": "SBP-ELM-003",
+   "module": "core",
+   "severity": "error",
+   "message": "属性不在白名单中"
+  },
+  {
+   "id": "SBP-ELM-004",
+   "module": "core",
+   "severity": "error",
+   "message": "类名不在 SBP 词表中，也不是 x- 扩展"
+  },
+  {
+   "id": "SBP-ELM-005",
+   "module": "core",
+   "severity": "error",
+   "message": "无语义的 div/span 包装"
+  },
+  {
+   "id": "SBP-ELM-006",
+   "module": "core",
+   "severity": "error",
+   "message": "源文件中出现 role 或 aria-*"
+  },
+  {
+   "id": "SBP-ELM-007",
+   "module": "core",
+   "severity": "warning",
+   "message": "空段落或只有空白的块元素"
+  },
+  {
+   "id": "SBP-ELM-008",
+   "module": "core",
+   "severity": "error",
+   "message": "br 出现在允许位置之外"
+  },
+  {
+   "id": "SBP-ELM-009",
+   "module": "core",
+   "severity": "error",
+   "message": "epub:type 值不在词表中或用在错误的元素上"
+  },
+  {
+   "id": "SBP-ELM-010",
+   "module": "core",
+   "severity": "error",
+   "message": "源文件中出现构建器专用的类名或 id（sbp-autospace、sbp-latin、sbp-h<数字>）"
+  },
+  {
+   "id": "SBP-ELM-011",
+   "module": "core",
+   "severity": "error",
+   "message": "只能包含行内内容的元素（p、h1–h4、dt、caption）中嵌套了块元素"
+  },
+  {
+   "id": "SBP-ELM-012",
+   "module": "core",
+   "severity": "error",
+   "message": "class 属性为空"
+  },
+  {
+   "id": "SBP-STR-001",
+   "module": "core",
+   "severity": "error",
+   "message": "section 的第一个元素不是标题"
+  },
+  {
+   "id": "SBP-STR-002",
+   "module": "core",
+   "severity": "error",
+   "message": "标题级别与 section 嵌套深度不一致"
+  },
+  {
+   "id": "SBP-STR-003",
+   "module": "core",
+   "severity": "error",
+   "message": "一个 section 有多个自己的标题"
+  },
+  {
+   "id": "SBP-STR-004",
+   "module": "core",
+   "severity": "error",
+   "message": "id 重复"
+  },
+  {
+   "id": "SBP-STR-005",
+   "module": "core",
+   "severity": "error",
+   "message": "内部链接指向不存在的文档或锚点"
+  },
+  {
+   "id": "SBP-STR-006",
+   "module": "core",
+   "severity": "warning",
+   "message": "aside 没有 epub:type"
+  },
+  {
+   "id": "SBP-STR-007",
+   "module": "core",
+   "severity": "warning",
+   "message": "文档标题重复（含编号）"
+  },
+  {
+   "id": "SBP-FIG-001",
+   "module": "core",
+   "severity": "error",
+   "message": "img 缺少 alt 属性"
+  },
+  {
+   "id": "SBP-FIG-002",
+   "module": "core",
+   "severity": "error",
+   "message": "figcaption 多于一个或位置错误"
+  },
+  {
+   "id": "SBP-FIG-003",
+   "module": "core",
+   "severity": "error",
+   "message": "caption 不是 table 的第一个子元素"
+  },
+  {
+   "id": "SBP-FIG-004",
+   "module": "core",
+   "severity": "warning",
+   "message": "figure 中没有图片、表格、公式或代码"
+  },
+  {
+   "id": "SBP-FIG-005",
+   "module": "core",
+   "severity": "warning",
+   "message": "alt 是占位文字、书眉或页码，没有说明图的内容"
+  },
+  {
+   "id": "SBP-LIST-001",
+   "module": "core",
+   "severity": "warning",
+   "message": "ol 的条目文字开头又写了标号（编号重复）"
+  },
+  {
+   "id": "SBP-LIST-002",
+   "module": "core",
+   "severity": "warning",
+   "message": "连续三个以上段落以顺序标号开头，疑似未写成列表"
+  },
+  {
+   "id": "SBP-LIST-003",
+   "module": "core",
+   "severity": "error",
+   "message": "ol 或 ul 的直接子元素不是 li，或 li 不在 ol/ul 中（XHTML 内容模型不允许）"
+  },
+  {
+   "id": "SBP-NOTE-001",
+   "module": "core",
+   "severity": "error",
+   "message": "注号不是 a，或指向的不是注释"
+  },
+  {
+   "id": "SBP-NOTE-002",
+   "module": "core",
+   "severity": "error",
+   "message": "注释没有被任何注号引用"
+  },
+  {
+   "id": "SBP-NOTE-003",
+   "module": "core",
+   "severity": "error",
+   "message": "注释中有指回正文的链接"
+  },
+  {
+   "id": "SBP-NOTE-004",
+   "module": "core",
+   "severity": "error",
+   "message": "尾注不在 endnotes 文档的 ol > li 中"
+  },
+  {
+   "id": "SBP-CTL-001",
+   "module": "core",
+   "severity": "error",
+   "message": "正文中出现制作控件文字"
+  },
+  {
+   "id": "SBP-CTL-002",
+   "module": "core",
+   "severity": "error",
+   "message": "pagebreak 不为空，或缺少 id/title"
+  },
+  {
+   "id": "SBP-CTL-003",
+   "module": "core",
+   "severity": "error",
+   "message": "链接指向原件页面（PDF 页码等）"
+  },
+  {
+   "id": "SBP-CTL-004",
+   "module": "core",
+   "severity": "error",
+   "message": "pagebreak 的 title 不是印刷页码"
+  },
+  {
+   "id": "SBP-CTL-005",
+   "module": "core",
+   "severity": "error",
+   "message": "alt 或 title 中含有制作信息（PDF 页码、原页等）"
+  },
+  {
+   "id": "SBP-SRC-001",
+   "module": "core",
+   "severity": "warning",
+   "message": "转换时删除了未经复核的出版社 class（book.toml [conversion]）"
+  },
+  {
+   "id": "SBP-SRC-002",
+   "module": "core",
+   "severity": "error",
+   "message": "正文中有 OCR 或程序的原始数据（如 {'bbox': …}）"
+  },
+  {
+   "id": "SBP-SRC-003",
+   "module": "core",
+   "severity": "warning",
+   "message": "段落疑似在原书换页处被切断"
+  },
+  {
+   "id": "SBP-SRC-004",
+   "module": "core",
+   "severity": "warning",
+   "message": "位置由转换器推断（sbp-inferred），需要人工复核"
+  },
+  {
+   "id": "SBP-SRC-005",
+   "module": "core",
+   "severity": "warning",
+   "message": "[conversion] 没有记录原件的 input_sha256"
+  },
+  {
+   "id": "SBP-ZH-001",
+   "module": "zh",
+   "severity": "error",
+   "message": "中文与西文、数字之间或中文标点两侧有空格"
+  },
+  {
+   "id": "SBP-ZH-002",
+   "module": "zh",
+   "severity": "warning",
+   "message": "中文语境中使用半角标点"
+  },
+  {
+   "id": "SBP-ZH-003",
+   "module": "zh",
+   "severity": "warning",
+   "message": "中文语境中使用直引号"
+  },
+  {
+   "id": "SBP-ZH-004",
+   "module": "zh",
+   "severity": "warning",
+   "message": "省略号、破折号写法不规范"
+  },
+  {
+   "id": "SBP-ZH-005",
+   "module": "zh",
+   "severity": "warning",
+   "message": "文字中间有孤立的全角空格（可能是转码缺字或注号残留）"
+  },
+  {
+   "id": "SBP-ZH-006",
+   "module": "zh",
+   "severity": "warning",
+   "message": "成对括号宽度不一致（一半全角、一半半角）"
+  },
+  {
+   "id": "SBP-A11Y-001",
+   "module": "a11y",
+   "severity": "warning",
+   "message": "图片的 alt 为空，且不在带图注的 figure 内：需确认是装饰图"
+  },
+  {
+   "id": "SBP-A11Y-002",
+   "module": "a11y",
+   "severity": "error",
+   "message": "表格没有 th 表头单元格"
+  },
+  {
+   "id": "SBP-ANC-001",
+   "module": "anchors",
+   "severity": "error",
+   "message": "可寻址元素（标题、段落、列表项、图、表、注释等）缺少 id"
+  },
+  {
+   "id": "SBP-EPUB-001",
+   "module": "core",
+   "severity": "error",
+   "message": "EPUB 中没有 SBP 声明：缺少 META-INF/sbp/book.toml 或 OPF 的 sbp:version"
+  },
+  {
+   "id": "SBP-EPUB-002",
+   "module": "core",
+   "severity": "error",
+   "message": "OPF 的阅读顺序与 book.toml 的 spine 不一致"
+  },
+  {
+   "id": "SBP-EPUB-003",
+   "module": "core",
+   "severity": "error",
+   "message": "EPUB 含有脚本或远程资源"
+  },
+  {
+   "id": "SBP-EPUB-004",
+   "module": "core",
+   "severity": "error",
+   "message": "role 与 epub:type 不一致（role 只能按 11.1 的映射表生成）"
+  }
+ ]
+}
