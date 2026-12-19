@@ -42,7 +42,7 @@ RULES = {
     'SBP-PKG-006': ('core', 'warning', '源目录中有 spine 之外的内容文档'),
     'SBP-PKG-007': ('core', 'error', 'corrections.toml 格式不符：每条修正需要 original、corrected、basis'),
     'SBP-PKG-008': ('core', 'warning', '书目元数据不全：缺少 publisher、date、identifier、description、category 或 cover'),
-    'SBP-PKG-009': ('core', 'error', '书目元数据无效：cover 文件不存在或格式不符，category 不在 spec/categories.tsv 中'),
+    'SBP-PKG-009': ('core', 'error', '书目元数据无效：cover 文件不存在或格式不符，category 不在分类表中'),
     'SBP-PKG-010': ('core', 'error', '[rights] 或 [sbp] modules 的值无效'),
     'SBP-DOC-001': ('core', 'error', 'XML 不良构'),
     'SBP-DOC-002': ('core', 'error', '根元素、命名空间或 lang 不符合要求'),

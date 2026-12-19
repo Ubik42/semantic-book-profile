@@ -93,6 +93,30 @@ class Conformance(unittest.TestCase):
             self.assertEqual((back / 'images' / img.name).read_bytes(), img.read_bytes())
         self.assertEqual(list(T.units(back)), list(T.units(BASE)))
 
+    def test_schemas_accept_the_example(self):
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest('jsonschema 未安装')
+        import json
+        schemas = ROOT / 'spec' / 'schema'
+        for f in schemas.glob('*.schema.json'):
+            jsonschema.Draft202012Validator.check_schema(json.loads(f.read_text(encoding='utf-8')))
+        book = jsonschema.Draft202012Validator(json.loads((schemas / 'book.schema.json').read_text(encoding='utf-8')))
+        data = tomllib.loads((BASE / 'book.toml').read_text(encoding='utf-8'))
+        self.assertEqual([e.message for e in book.iter_errors(data)], [])
+        data['rights']['tdm'] = 'maybe'
+        self.assertTrue(list(book.iter_errors(data)))
+
+    def test_vocab_matches_the_linter(self):
+        import json
+        self.assertEqual(json.loads((ROOT / 'spec' / 'vocab.json').read_text(encoding='utf-8')), L.vocab())
+
+    def test_rule_table_matches_the_linter(self):
+        spec = (ROOT / 'spec' / 'SBP_SPEC.md').read_text(encoding='utf-8')
+        for rule, (module, severity, message) in L.RULES.items():
+            self.assertIn(f'| <a id="{rule}"></a>{rule} | {module} | {severity} | {message} |', spec)
+
     def test_epub_cases(self):
         base = self.build()
         for n, case in enumerate(CASES['epub_case']):

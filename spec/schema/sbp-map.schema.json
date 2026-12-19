@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubik42.github.io/semantic-book-profile/spec/schema/sbp-map.schema.json",
+  "title": "SBP 转换映射表",
+  "description": "maps/<id>.sbp-map.toml（spec/PIPELINE.md）。记录 AI 或人对一本书的判断：每种出版社标记的角色、要删除的制作遗留、文字修正、篇目类型。匹配条件与动作的含义见 PIPELINE；本 Schema 只约束结构和必填的说明字段，动作字段随转换器增加，所以规则对象允许其他键。",
+  "type": "object",
+  "properties": {
+    "include": { "type": "array", "items": { "type": "string" }, "description": "共用规则文件，相对本文件所在目录，先于本书规则执行。" },
+    "book": { "type": "object", "description": "覆盖或补充书目元数据，写入 book.toml 的 [book]。" },
+    "options": {
+      "type": "object",
+      "properties": {
+        "split_br": { "type": "boolean" },
+        "bullets_to_list": { "type": "boolean" },
+        "numbered_to_list": { "type": "boolean" },
+        "merge_split_paragraphs": { "type": "boolean" },
+        "page_refs": { "type": "boolean" },
+        "code_pattern": { "type": "string", "format": "regex" }
+      },
+      "additionalProperties": true
+    },
+    "review": {
+      "type": "object",
+      "description": "复核清单：这些被删除的出版社 class 只控制外观。",
+      "properties": {
+        "drop_ok": { "type": "array", "items": { "type": "string" } },
+        "note": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "reflow": {
+      "type": "object",
+      "properties": {
+        "line_tags": { "type": "array", "items": { "type": "string" } },
+        "start_style": { "type": "string" },
+        "standalone": { "type": "string", "format": "regex" }
+      },
+      "additionalProperties": true
+    },
+    "lint_allow": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "reason"],
+        "properties": {
+          "rule": { "type": "string", "pattern": "^SBP-[A-Z0-9]+-[0-9]{3}$" },
+          "file": { "type": "string" },
+          "reason": { "type": "string", "minLength": 1 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "replace": {
+      "type": "array",
+      "description": "文字替换，只用于有证据的文字错误。",
+      "items": {
+        "type": "object",
+        "required": ["pattern", "with", "note"],
+        "properties": {
+          "pattern": { "type": "string", "format": "regex" },
+          "with": { "type": "string" },
+          "note": { "type": "string", "minLength": 1, "description": "错误类型与对照来源。" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "rule": {
+      "type": "array",
+      "description": "元素规则：按文档顺序，每个元素取第一条匹配的规则（continue = true 时继续）。",
+      "items": {
+        "type": "object",
+        "required": ["note"],
+        "properties": {
+          "note": { "type": "string", "minLength": 1, "description": "判断依据。" },
+          "tag": { "type": "string" },
+          "class": { "type": "string" },
+          "id": { "type": "string" },
+          "src": { "type": "string", "format": "regex" },
+          "parent": { "type": "string" },
+          "file": { "type": "string" },
+          "text": { "type": "string", "format": "regex" },
+          "only_child": { "type": "string" },
+          "contains": { "type": "string" },
+          "not_contains": { "type": "string" },
+          "continue": { "type": "boolean" },
+          "rename": { "type": "string" },
+          "set_class": { "type": "string" },
+          "set_type": { "type": "string" },
+          "set_alt": { "type": "string" },
+          "set_attr": { "type": "object" },
+          "unwrap": { "type": "boolean" },
+          "drop": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "insert": {
+      "type": "array",
+      "description": "补回原件缺失的元素，自动记为结构修正。",
+      "items": {
+        "type": "object",
+        "required": ["file", "basis"],
+        "properties": {
+          "file": { "type": "string" },
+          "after": { "type": "string" },
+          "before": { "type": "string" },
+          "into": { "type": "string" },
+          "tag": { "type": "string" },
+          "text": { "type": "string" },
+          "html": { "type": "string" },
+          "basis": { "type": "string", "minLength": 1 }
+        },
+        "oneOf": [{ "required": ["after"] }, { "required": ["before"] }, { "required": ["into"] }],
+        "additionalProperties": true
+      }
+    },
+    "doc": {
+      "type": "array",
+      "description": "文档规则：拆章之后执行。",
+      "items": {
+        "type": "object",
+        "properties": {
+          "file": { "type": "string" },
+          "heading": { "type": "string", "format": "regex" },
+          "index": { "type": "integer" },
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "order": { "type": "number" },
+          "skip": { "type": "boolean" },
+          "merge_next": { "type": "boolean" },
+          "keep_empty": { "type": "boolean" }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true
+}

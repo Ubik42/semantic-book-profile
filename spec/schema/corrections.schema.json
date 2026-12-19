@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubik42.github.io/semantic-book-profile/spec/schema/corrections.schema.json",
+  "title": "SBP corrections.toml",
+  "description": "SBP 源目录的修正记录（规范 9.2）。TOML 按其数据模型转成 JSON 后用本 Schema 校验。",
+  "type": "object",
+  "properties": {
+    "correction": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "title": "文字修正",
+            "type": "object",
+            "required": ["original", "corrected", "basis"],
+            "properties": {
+              "original": { "type": "string", "description": "原文，或匹配原文的正则。" },
+              "corrected": { "type": "string" },
+              "basis": { "type": "string", "minLength": 1, "description": "依据：对照来源或判断理由。" },
+              "count": { "type": "integer", "minimum": 0 },
+              "kind": { "enum": ["text", "regex"] }
+            },
+            "additionalProperties": true
+          },
+          {
+            "title": "结构修正",
+            "type": "object",
+            "required": ["kind", "action", "target", "basis"],
+            "properties": {
+              "kind": { "const": "structure" },
+              "action": { "enum": ["insert", "split", "wrap", "alt", "merge", "type"] },
+              "target": { "type": "string", "description": "输出文档与锚点，例如 002-part.xhtml#p0012。" },
+              "corrected": { "type": "string" },
+              "basis": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": true
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false
+}

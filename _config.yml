@@ -1,0 +1,25 @@
+# GitHub Pages（从分支部署，根目录）。README.md 作首页；Markdown 之间的相对链接由 jekyll-relative-links 转成 .html。
+title: Semantic Book Profile（SBP）
+description: 严格语义书籍规范：建立在 EPUB 3 之上、可由机器检查的电子书规范
+lang: zh-CN
+theme: jekyll-theme-primer
+markdown: kramdown
+kramdown:
+  input: GFM
+plugins:
+  - jekyll-relative-links
+  - jekyll-optional-front-matter
+  - jekyll-readme-index
+  - jekyll-default-layout
+  - jekyll-titles-from-headings
+relative_links:
+  enabled: true
+  collections: false
+include:
+  - CONTRIBUTING.md
+  - CHANGELOG.md
+exclude:
+  - work
+  - .github-seo-data
+  - CLAUDE.md
+  - requirements.txt

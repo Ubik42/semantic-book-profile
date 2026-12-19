@@ -396,7 +396,7 @@
    "id": "SBP-PKG-009",
    "module": "core",
    "severity": "error",
-   "message": "书目元数据无效：cover 文件不存在或格式不符，category 不在 spec/categories.tsv 中"
+   "message": "书目元数据无效：cover 文件不存在或格式不符，category 不在分类表中"
   },
   {
    "id": "SBP-PKG-010",

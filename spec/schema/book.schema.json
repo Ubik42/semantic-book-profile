@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ubik42.github.io/semantic-book-profile/spec/schema/book.schema.json",
+  "title": "SBP book.toml",
+  "description": "SBP 源目录的 book.toml（规范第 2 节）。TOML 按其数据模型转成 JSON 后用本 Schema 校验。",
+  "type": "object",
+  "required": ["sbp", "book"],
+  "properties": {
+    "sbp": {
+      "type": "object",
+      "required": ["version"],
+      "properties": {
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$" },
+        "modules": {
+          "type": "array",
+          "items": { "enum": ["zh", "a11y", "anchors"] },
+          "uniqueItems": true,
+          "description": "声明符合的可选模块；只符合核心时为空数组。"
+        },
+        "level": { "type": "integer", "minimum": 0, "maximum": 3, "deprecated": true, "description": "0.6 及以前的写法：2 = zh，3 = zh + a11y。" }
+      },
+      "additionalProperties": false
+    },
+    "book": {
+      "type": "object",
+      "required": ["title", "language", "creators", "spine"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "language": { "type": "string", "description": "BCP 47 语言标签。" },
+        "creators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "role": { "type": "string", "pattern": "^[a-z]{3}$", "description": "MARC relator 代码，例如 aut、trl、edt。" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "publisher": { "type": "string" },
+        "identifier": { "type": "string", "description": "有 ISBN 时写 urn:isbn:…" },
+        "source": { "type": "string" },
+        "date": { "type": ["string", "integer"] },
+        "original_date": { "type": ["string", "integer"] },
+        "original_title": { "type": "string" },
+        "edition": { "type": "string" },
+        "series": { "type": "string" },
+        "series_index": { "type": ["string", "number"] },
+        "category": { "type": "string", "description": "取自 spec/categories.tsv：大类，或“大类 / 小类”。" },
+        "subjects": { "type": "array", "items": { "type": "string" } },
+        "description": { "type": "string" },
+        "cover": { "type": "string", "pattern": "\\.(?i:jpe?g|png)$" },
+        "privacy": { "enum": ["public-domain", "personal"], "deprecated": true, "description": "0.6 及以前的写法，见 [rights]。" },
+        "extensions": {
+          "type": "object",
+          "propertyNames": { "pattern": "^x-[a-z0-9-]+$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "theme_ext": { "type": "array", "items": { "type": "string" } },
+        "spine": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*\\.xhtml$" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "rights": {
+      "type": "object",
+      "properties": {
+        "status": { "enum": ["public-domain", "copyrighted", "licensed"] },
+        "license": { "type": "string", "description": "SPDX 标识或网址。" },
+        "holder": { "type": "string" },
+        "distribution": { "enum": ["public", "personal"] },
+        "tdm": { "enum": ["reserved", "allowed"] },
+        "tdm_policy": { "type": "string", "pattern": "^https?://\\S+$" }
+      },
+      "if": { "properties": { "status": { "const": "licensed" } }, "required": ["status"] },
+      "then": { "required": ["license"] },
+      "additionalProperties": false
+    },
+    "lint": {
+      "type": "object",
+      "properties": {
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["rule", "reason"],
+            "properties": {
+              "rule": { "type": "string", "pattern": "^SBP-[A-Z0-9]+-[0-9]{3}$" },
+              "file": { "type": "string" },
+              "reason": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "conversion": {
+      "type": "object",
+      "description": "由转换器写入（规范 9.1、9.5）。",
+      "properties": {
+        "dropped_class_kinds": { "type": "integer", "minimum": 0 },
+        "unreviewed": { "type": "array", "items": { "type": "string" } },
+        "input": { "type": "string" },
+        "input_sha256": { "type": "string" }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}
