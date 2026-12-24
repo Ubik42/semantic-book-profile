@@ -56,6 +56,7 @@ section[epub\:type~="index"] li{break-inside:avoid}
 
 /* 书名页、副标题 */
 [epub\:type~="subtitle"]{font-family:var(--sans);font-size:1.05em;margin:.2em 0;color:var(--muted);text-indent:0}
+:is(h1,h2,h3,h4) > span[epub\:type~="subtitle"]{display:block;font-size:.8em;margin:.3em 0 0}
 section > p[epub\:type~="subtitle"] + p:not([epub\:type~="subtitle"]){margin-top:1.6em}
 .home-titlepage{text-align:center;margin-bottom:2rem}
 .home-titlepage figure img{max-height:60vh;width:auto}
