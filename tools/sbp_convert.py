@@ -2223,4 +2223,11 @@ def clear_dir(out):
 def summary():
     return {k: STATS[k] for k in ('documents_split', 'sections_added', 'zh_spaces_removed', 'zh_punct_fixed', 'pagebreaks',
                                   'noterefs_inferred', 'links_rewritten')} | \
-        {'links_unresolved': len(STATS['links_unresolved']), 'page_ref_links': STATS.get('page_ref_links', 0), 'dropped_class_kinds': len(STATS['dropped_class'])}
+        {'links_unresolved': len(STATS['links_unresolved']), 'page_ref_links': STATS.get('page_ref_links', 0), 'dropped_class_kinds': len(STATS['dropped_class']),
+         'skipped_documents': len(STATS['skipped_documents'])}
+
+
+def heading_only_skips():
+    """Empty documents dropped although they carry a heading: usually part or section-title pages
+    that need a [[doc]] rule with type = "part" and keep_empty = true."""
+    return [x for x in STATS['skipped_documents'] if '：空文档（' in x and not x.endswith('：空文档（）')]
