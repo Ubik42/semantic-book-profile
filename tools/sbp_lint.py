@@ -138,7 +138,7 @@ DPUB_ROLE = {'chapter': 'doc-chapter', 'introduction': 'doc-introduction', 'ackn
              'prologue': 'doc-prologue', 'conclusion': 'doc-conclusion', 'tip': 'doc-tip', 'example': 'doc-example',
              'pullquote': 'doc-pullquote', 'colophon': 'doc-colophon', 'dedication': 'doc-dedication',
              'notice': 'doc-notice'}
-ROLE_ON = {'aside': {'doc-footnote', 'doc-tip', 'doc-pullquote', 'doc-example', 'doc-notice'},
+ROLE_ON = {'aside': {'doc-footnote', 'doc-tip', 'doc-pullquote', 'doc-example'},
            'a': {'doc-noteref'}, 'span': {'doc-pagebreak', 'doc-subtitle', 'doc-credit'},
            'p': {'doc-subtitle', 'doc-credit'}, 'blockquote': {'doc-epigraph', 'doc-pullquote'},
            'div': {'doc-example'}}
