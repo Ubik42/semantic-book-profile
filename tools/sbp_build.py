@@ -116,8 +116,20 @@ def heading_index(top):
             n += 1
             h.set('id', f'sbp-h{n}')
         depth = sum(1 for a in sec.iterancestors() if L.local(a) == 'section')
-        out.append((depth, h.get('id'), ' '.join(h.xpath('string()').split())))
+        out.append((depth, h.get('id'), heading_text(h)))
     return out
+
+
+def heading_text(h):
+    """Navigation text of a heading: the number (span.sbp-num) and the title are separated by a space,
+    as the theme separates them on the page."""
+    num = h.find(f'.//{q("span")}[@class="sbp-num"]')
+    text = ' '.join(h.xpath('string()').split())
+    if num is not None:
+        n = ' '.join(num.xpath('string()').split())
+        if n and text.startswith(n) and len(text) > len(n) and text[len(n)] != ' ':
+            text = n + ' ' + text[len(n):]
+    return text
 
 
 def label_of(top):

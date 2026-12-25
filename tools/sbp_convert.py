@@ -1928,6 +1928,18 @@ def assemble(units, doc_rules, default_type='chapter', name_fn=None):
                 tail.append(c)
             STATS['merged_continuations'].append(f"{u['orig']} → {kept[-1]['orig']}")
             continue
+        if r.get('nest') and kept:
+            # a chapter split into its own file (Kindle books often split every h2 chapter):
+            # it becomes a subsection of the previous document, one level below its title
+            top = u['top']
+            tidy_breaks(top)
+            for k in (EP_TYPE, 'lang', XML_LANG):
+                if k in top.attrib:
+                    del top.attrib[k]
+            kept[-1]['top'].append(top)
+            renumber_headings(kept[-1]['top'])
+            STATS['merged_continuations'].append(f"{u['orig']}（小节）→ {kept[-1]['heading'][:20]}")
+            continue
         if r.get('merge_next'):
             held.append(u)
             continue

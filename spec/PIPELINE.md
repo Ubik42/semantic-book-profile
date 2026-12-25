@@ -141,7 +141,7 @@ keep_empty = true
 
 按 `file` 指定类型的文档规则在通用转换之前生效，所以索引文档里的 `index-*` 类型不会被当作越界类型删除。
 
-文档规则的字段：`file`、`heading`（按含编号的完整标题匹配）、`index` 用于匹配；`type`、`title`、`order`、`skip`、`merge_next`（并入下一篇）、`keep_empty`（保留只有标题的文档，例如篇名页）用于设置。
+文档规则的字段：`file`、`heading`（按含编号的完整标题匹配）、`index` 用于匹配；`type`、`title`、`order`、`skip`、`merge_next`（并入下一篇）、`nest`（作为小节并入上一篇，标题降一级；用于每章单独成文件的书，例如 Kindle 转出的 EPUB）、`keep_empty`（保留只有标题的文档，例如篇名页）用于设置。
 
 ## 通用转换做什么
 
