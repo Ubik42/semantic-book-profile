@@ -201,6 +201,8 @@ def matches(rule, el, name, orig):
         return False
     if 'class' in rule and (orig.get(el) or '') != rule['class']:
         return False
+    if 'class_re' in rule and not re.search(rule['class_re'], orig.get(el) or ''):
+        return False
     if 'id' in rule and el.get('id') != rule['id']:
         return False
     if 'src' in rule and not re.search(rule['src'], el.get('src') or '', re.I):
@@ -797,6 +799,14 @@ def infer_notes(body):
                 n.text = (first.tail or '').lstrip()
                 n.remove(first)
                 STATS['renamed']['注释 id 上移（删除注号回链）'] += 1
+            elif first is not None and first.get('id') and local(first) == 'a' and not len(first) \
+                    and re.fullmatch(r'\s*(?:[(（]\d+[)）]|\*+|[\u2460-\u2473])\s*', first.text or '') \
+                    and not (n.text or '').strip():
+                # a marker such as (1), * or ① linking back to the text (Chinese publisher footnotes):
+                # the id goes to the note, the marker stays as text so the reader still sees it
+                n.set('id', first.get('id'))
+                unwrap(first)
+                STATS['renamed']['注释 id 上移（注号回链改为文字）'] += 1
             elif inner is not None:
                 n.set('id', inner.get('id'))
                 drop(inner)
@@ -1880,6 +1890,11 @@ def heading_of(top):
     for n in h.iter(q('span')):
         if 'sbp-num' in (n.get('class') or '').split():
             n.text = ''
+    for n in list(h.iter(q('a'))):  # a note marker in the heading is not part of the title
+        if 'noteref' in L.types(n):
+            n.text = ''
+            for c in list(n):
+                n.remove(c)
     return text_of(h)
 
 

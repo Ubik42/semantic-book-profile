@@ -61,6 +61,7 @@ RULES = {
     'SBP-ELM-010': ('core', 'error', '源文件中出现构建器专用的类名或 id（sbp-autospace、sbp-latin、sbp-h<数字>）'),
     'SBP-ELM-011': ('core', 'error', '只能包含行内内容的元素（p、h1–h4、dt、caption）中嵌套了块元素'),
     'SBP-ELM-012': ('core', 'error', 'class 属性为空'),
+    'SBP-ELM-013': ('core', 'error', '空元素（hr、br、img）含有文字或子元素'),
     'SBP-STR-001': ('core', 'error', 'section 的第一个元素不是标题'),
     'SBP-STR-002': ('core', 'error', '标题级别与 section 嵌套深度不一致'),
     'SBP-STR-003': ('core', 'error', '一个 section 有多个自己的标题'),
@@ -551,6 +552,8 @@ class Linter:
                 self.add('SBP-ELM-003', name, el, detail=f'{tag}@{etree.QName(attr).localname}')
         if 'class' in el.attrib and not el.get('class').strip():
             self.add('SBP-ELM-012', name, el)
+        if tag in ('hr', 'br', 'img') and ((el.text or '').strip() or len(el)):
+            self.add('SBP-ELM-013', name, el, detail=(el.text or '').strip()[:20])
         if tag in INLINE_ONLY:
             for d in el.iterdescendants():
                 if isinstance(d.tag, str) and ns(d) == XH and local(d) in (BLOCK | STRUCT):

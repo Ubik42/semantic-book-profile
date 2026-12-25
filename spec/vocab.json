@@ -507,6 +507,12 @@
    "message": "class 属性为空"
   },
   {
+   "id": "SBP-ELM-013",
+   "module": "core",
+   "severity": "error",
+   "message": "空元素（hr、br、img）含有文字或子元素"
+  },
+  {
    "id": "SBP-STR-001",
    "module": "core",
    "severity": "error",

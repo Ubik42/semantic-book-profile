@@ -104,6 +104,7 @@ keep_empty = true
 | 匹配 | 含义 |
 | --- | --- |
 | `tag`、`class`、`id` | 元素名；出版社原 class 整串；id |
+| `class_re` | 出版社原 class 的正则（同一角色有多个变体 class 时，如引文首行、中间行、末行各用一个 class；配合 `wrap_run` 把它们包进同一个容器） |
 | `src` | 图片 `src` 的正则（不分大小写），用于同一 class 下不同的小图 |
 | `parent` | 父元素 `tag` 或 `tag.class串`（按原 class 匹配） |
 | `file` | 源文件路径 glob |

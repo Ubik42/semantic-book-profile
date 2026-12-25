@@ -267,6 +267,14 @@ file = "ch1.xhtml"
 find = "<thead>"
 with = '<thead class="">'
 
+[[case]]
+rule = "SBP-ELM-013"
+note = "hr 中残留文字（星号分隔行改成 hr 时没有清空）"
+[[case.step]]
+op = "append"
+file = "ch1.xhtml"
+xml = "<hr>* * *</hr>"
+
 # ---------- 结构 ----------
 [[case]]
 rule = "SBP-STR-001"

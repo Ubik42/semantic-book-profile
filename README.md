@@ -1,8 +1,8 @@
 # Semantic Book Profile（SBP）· 严格语义书籍规范
 
-**在 AI 时代，电子书需要更进一步的格式。** SBP 是建立在 EPUB 3 之上的严格规范：每段文字都必须写明自己的角色（章、节、注释、图注、诗行……），69 条编号规则由 `sbp-lint` 自动检查。AI 负责把杂乱的电子书判断成这种结构，程序负责验证和构建。同一份 SBP 源同时生成 HTML 阅读版和通过 epubcheck 的 EPUB；这份 EPUB 自带 SBP 声明，任何人都可以用同一套规则检查它，并从中取出带角色、章节路径、页码和稳定地址的内容单元。中文优先，规则可扩展到其他语言。
+**在 AI 时代，电子书需要更进一步的格式。** SBP 是建立在 EPUB 3 之上的严格规范：每段文字都必须写明自己的角色（章、节、注释、图注、诗行……），70 条编号规则由 `sbp-lint` 自动检查。AI 负责把杂乱的电子书判断成这种结构，程序负责验证和构建。同一份 SBP 源同时生成 HTML 阅读版和通过 epubcheck 的 EPUB；这份 EPUB 自带 SBP 声明，任何人都可以用同一套规则检查它，并从中取出带角色、章节路径、页码和稳定地址的内容单元。中文优先，规则可扩展到其他语言。
 
-> **English summary:** SBP is a strict, machine-checkable profile on top of EPUB 3 for reflowable books. It defines two conformance targets (a source directory and the EPUB built from it, which round-trips back to the source), 69 numbered rules checked by `sbp-lint`, optional modules (CJK typography per GB/T 15834 and W3C clreq, accessibility, stable anchors), canonical text extraction into content units for retrieval and citation, machine-readable rights and TDM reservation metadata (W3C TDMRep), and an AI-assisted conversion pipeline: an AI decides what each publisher class *means* and writes it down as a reviewable map file; deterministic code does everything else. A language-neutral conformance suite (`tests/conformance/cases.toml`) and vocabulary (`spec/vocab.json`) let other implementations verify themselves.
+> **English summary:** SBP is a strict, machine-checkable profile on top of EPUB 3 for reflowable books. It defines two conformance targets (a source directory and the EPUB built from it, which round-trips back to the source), 70 numbered rules checked by `sbp-lint`, optional modules (CJK typography per GB/T 15834 and W3C clreq, accessibility, stable anchors), canonical text extraction into content units for retrieval and citation, machine-readable rights and TDM reservation metadata (W3C TDMRep), and an AI-assisted conversion pipeline: an AI decides what each publisher class *means* and writes it down as a reviewable map file; deterministic code does everything else. A language-neutral conformance suite (`tests/conformance/cases.toml`) and vocabulary (`spec/vocab.json`) let other implementations verify themselves.
 
 ## 为什么 AI 时代需要更进一步的电子书格式
 
@@ -19,7 +19,7 @@ EPUB 只规定怎么打包、阅读器能不能打开，不规定每段文字是
 ## 特性
 
 - **两个一致性对象**：SBP 源（目录）与 SBP EPUB。EPUB 去掉构建器生成的节点后与源逐节点相同，`sbp-lint` 可以直接检查 EPUB。
-- **69 条编号规则**：每条规则有固定 ID（如 `SBP-NOTE-003`）和一致性样例；规则表与词表有机读版本 [`spec/vocab.json`](spec/vocab.json)。
+- **70 条编号规则**：每条规则有固定 ID（如 `SBP-NOTE-003`）和一致性样例；规则表与词表有机读版本 [`spec/vocab.json`](spec/vocab.json)。
 - **核心加模块**：核心规定元素与属性白名单、`epub:type` 与 `sbp-*` 语义词表、标题层级、注释模型，禁止制作控件和无语义样式；`zh`（中文排版）、`a11y`（无障碍）、`anchors`（稳定锚点）三个模块各自独立声明。
 - **规范文本与内容单元**：`sbp_text.py` 把一本书输出成 JSON Lines，供检索、摘要和引用定位使用。
 - **稳定锚点**：段落级 `id`，发布后不改指别的内容；`sbp_anchors.py diff` 检查两个版本之间的锚点。
@@ -96,7 +96,7 @@ python tools/sbp_text.py work/my-book/temp/my-book.epub --out units.jsonl
 
 | 目录 | 内容 |
 | --- | --- |
-| [`spec/SBP_SPEC.md`](spec/SBP_SPEC.md) | 规范 v0.7：一致性对象、源目录、白名单、语义词表、结构与锚点、注释、中文排版层、来源遗留与转换复核、模块与 69 条规则、构建与还原、规范文本与内容单元 |
+| [`spec/SBP_SPEC.md`](spec/SBP_SPEC.md) | 规范 v0.7：一致性对象、源目录、白名单、语义词表、结构与锚点、注释、中文排版层、来源遗留与转换复核、模块与 70 条规则、构建与还原、规范文本与内容单元 |
 | [`spec/RATIONALE.md`](spec/RATIONALE.md) | 设计理由、决策记录、相关工作、试点结果 |
 | [`spec/PIPELINE.md`](spec/PIPELINE.md) | 转换、检查、构建工具与映射表格式 |
 | [`spec/vocab.json`](spec/vocab.json) | 词表、角色映射与规则表的机读版本 |

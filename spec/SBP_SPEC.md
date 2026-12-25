@@ -357,6 +357,7 @@ basis = "原书 PDF 第 12 页篇名页"   # 对照来源
 | <a id="SBP-ELM-010"></a>SBP-ELM-010 | core | error | 源文件中出现构建器专用的类名或 id（sbp-autospace、sbp-latin、sbp-h<数字>） |
 | <a id="SBP-ELM-011"></a>SBP-ELM-011 | core | error | 只能包含行内内容的元素（p、h1–h4、dt、caption）中嵌套了块元素 |
 | <a id="SBP-ELM-012"></a>SBP-ELM-012 | core | error | class 属性为空 |
+| <a id="SBP-ELM-013"></a>SBP-ELM-013 | core | error | 空元素（hr、br、img）含有文字或子元素 |
 | <a id="SBP-STR-001"></a>SBP-STR-001 | core | error | section 的第一个元素不是标题 |
 | <a id="SBP-STR-002"></a>SBP-STR-002 | core | error | 标题级别与 section 嵌套深度不一致 |
 | <a id="SBP-STR-003"></a>SBP-STR-003 | core | error | 一个 section 有多个自己的标题 |
@@ -540,6 +541,7 @@ basis = "原书 PDF 第 12 页篇名页"   # 对照来源
 ## 13. 修订记录
 
 - v0.7（2026-12-19）：面向交换与机器读取的修订。规定两个一致性对象：SBP 源与 SBP EPUB，EPUB 携带 SBP 声明和修正记录，可以还原成源并用同一套规则检查（第 1 节、11.2）；一致性等级改为核心加模块 `zh`、`a11y`、`anchors`（第 10 节）；新增锚点（5.1）、无障碍模块（6.2）、权利声明 `[rights]`（2.1）、`epub:type` 到 DPUB-ARIA 的映射表（11.1，新增 `notice` → `doc-notice`）、规范文本与内容单元（第 12 节）；说明严重程度与“必须”“应当”的对应；`accessibilityHazard` 与 `accessModeSufficient` 改为按内容推出；`sbp-latin` 与 `sbp-h<数字>` 列为构建器专用。新增 8 条规则：SBP-PKG-010、SBP-A11Y-001/002、SBP-ANC-001、SBP-EPUB-001～004，共 69 条（0.6.1、0.6.2 记载的 60 条少计了 1 条，实际是 61 条）。
+- v0.7.1（2026-12-24）：新增 SBP-ELM-013（hr、br、img 含文字或子元素：XHTML 能解析，EPUB 校验报 RSC-005），共 70 条。
 
 - v0.6.2（2026-12-15）：根据《关卡设计的建筑学方法》修订。尾注按原书注号分组（第 7 节）；SBP-LIST-003 同时检查 li 不在 ol/ul 中的情况（规则数不变）。
 - v0.6.1（2026-11-29）：书目元数据。book.toml 增加 `edition`、`series`、`series_index`、`category`、`subjects`、`description`、`cover`、`original_date`；`date` 明确为本版出版时间；构建器写入 OPF 与 HTML 首页；新增 SBP-PKG-008、009（共 60 条）。
