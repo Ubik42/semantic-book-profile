@@ -226,6 +226,9 @@ def matches(rule, el, name, orig):
             return False
     if 'not_contains' in rule and el.find(f".//{q(rule['not_contains'])}") is not None:
         return False
+    if 'contains_attr' in rule and not any(all(re.search(v, d.get(k) or '') for k, v in rule['contains_attr'].items())
+                                           for d in el.iter() if d is not el and isinstance(d.tag, str)):
+        return False  # a descendant whose source attributes match (inline styles of web exports), each a regex
     if 'attr' in rule and not all(re.fullmatch(v, el.get(k) or '') for k, v in rule['attr'].items()):
         return False  # source attributes (MOBI conversions: height, align, size…), each value a regex
     if 'text' in rule and not re.search(rule['text'], text_of(el)):
@@ -1051,8 +1054,9 @@ def bullets_to_list(body):
             if c is not None and isinstance(c.tag, str) and local(c) == 'p' and BULLET.match(c.text or ''):
                 run.append(c)
                 continue
-            if c is not None and isinstance(c.tag, str) and 'pagebreak' in L.types(c) and run:
-                run.append(c)
+            if c is not None and isinstance(c.tag, str) and run and (
+                    'pagebreak' in L.types(c) or local(c) in ('img', 'figure')):
+                run.append(c)  # an illustration between items belongs to the item before it
                 continue
             items = [r for r in run if local(r) == 'p']
             if len(items) >= 2:
@@ -1088,7 +1092,7 @@ def numbered_value(m):
 
 def numbered_to_list(body):
     """Runs of ≥2 sibling paragraphs numbered 1. 2. 3. … (each one more than the last) become ol/li;
-    number_list() turns the literal numbers into list numbering. Page markers inside a run stay in it."""
+    number_list() turns the literal numbers into list numbering. Page markers and pictures inside a run stay in it."""
     made = 0
     for parent in list(body.iter()):
         if not isinstance(parent.tag, str) or local(parent) in ('ol', 'ul', 'li'):
@@ -1102,8 +1106,9 @@ def numbered_to_list(body):
                 run.append(c)
                 last = v
                 continue
-            if c is not None and isinstance(c.tag, str) and 'pagebreak' in L.types(c) and run:
-                run.append(c)
+            if c is not None and isinstance(c.tag, str) and run and (
+                    'pagebreak' in L.types(c) or local(c) in ('img', 'figure')):
+                run.append(c)  # an illustration between items belongs to the item before it
                 continue
             items = [r for r in run if local(r) == 'p']
             if len(items) >= 2:
@@ -1114,7 +1119,7 @@ def numbered_to_list(body):
                 ol.tail = run[-1].tail
                 for r in run:
                     r.tail = None
-                    if local(r) != 'p':  # a page marker between items goes to the end of the previous item
+                    if local(r) != 'p':  # a page marker or picture between items goes to the end of the previous item
                         ol[-1].append(r)
                         continue
                     r.tag = q('li')
@@ -1704,6 +1709,33 @@ def tidy_noterefs(body):
             prev.tail = prev.tail.rstrip()
 
 
+
+INLINE_RUN_TAGS = ('b', 'strong', 'i', 'em', 'sup', 'sub')
+
+
+def merge_inline_runs(body):
+    """Exports that wrap every character in its own <b> (得到 app, some web scrapes): join adjacent siblings of
+    the same inline tag with no attributes and nothing between them, so a bold run is one element."""
+    for parent in list(body.iter()):
+        if not isinstance(parent.tag, str):
+            continue
+        prev = None
+        for c in list(parent):
+            if (prev is not None and isinstance(c.tag, str) and local(c) == local(prev)
+                    and local(c) in INLINE_RUN_TAGS and not c.attrib and not prev.attrib
+                    and not (prev.tail or '')):
+                if len(prev):
+                    prev[-1].tail = (prev[-1].tail or '') + (c.text or '')
+                else:
+                    prev.text = (prev.text or '') + (c.text or '')
+                for g in list(c):
+                    prev.append(g)
+                prev.tail = c.tail
+                parent.remove(c)
+                continue
+            prev = c if isinstance(c.tag, str) else None
+
+
 def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
     """Return a list of units {'orig', 'top', 'lang', 'body_type'} for one input document."""
     conf = conf or {}
@@ -1714,6 +1746,7 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
         pre_hook(orig, body)
     if conf.get('reflow'):
         reflow(body, conf['reflow'])
+    merge_inline_runs(body)
     apply_replacements(body, conf.get('replace', []))
     apply_map(body, rules, orig)
     tidy_noterefs(body)

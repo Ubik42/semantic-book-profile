@@ -111,6 +111,7 @@ keep_empty = true
 | `only_child`、`contains`、`not_contains` | 只含某个子元素；含有某种后代（`contains` 可写 `标签.原 class`，如 `li.Biblio`）；不含某种后代 |
 | `text` | 元素文字的正则 |
 | `attr` | 源属性的正则表（每项整值匹配），用于没有 class、靠 `height`、`align`、`size` 区分角色的 MOBI 转出文件，例如 `attr = { height = "6pt", align = "center" }` |
+| `contains_attr` | 某个后代元素的源属性符合正则表（每项部分匹配），用于样式全写在内联 `style` 里的网页导出（得到 APP）：例如图注段落 `contains_attr = { style = "FZFangSong.*text-align:center" }` |
 
 | 动作 | 含义 |
 | --- | --- |
