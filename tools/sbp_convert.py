@@ -237,6 +237,8 @@ def matches(rule, el, name, orig):
 
 
 RUN_MARK = 'data-sbp-run'  # temporary: marks a wrap_run container while the rules run
+REPLACE_AFTER_CLEANUP = []  # replace_after_cleanup option: [[replace]] runs again after Chinese space and punctuation fixes
+GAP_MARK = 'data-sbp-gap'  # temporary: page boundary without a page number (page_gap); paragraphs split there are joined
 ANCHORS = set()  # ids set by anchor_from, book-wide: a duplicate headword keeps only its first target
 
 
@@ -331,8 +333,8 @@ def _apply_rules(elements, rules, name, orig, redo):
                 prev = el.getprevious()
                 moved = []
                 while prev is not None and (not isinstance(prev.tag, str) or 'pagebreak' in L.types(prev)
-                                            or local(prev) in FLOATING):
-                    if not isinstance(prev.tag, str) or 'pagebreak' in L.types(prev):
+                                            or prev.get(GAP_MARK) or local(prev) in FLOATING):
+                    if not isinstance(prev.tag, str) or 'pagebreak' in L.types(prev) or prev.get(GAP_MARK):
                         moved.append(prev)  # floats (figures, boxes) stay where they are
                     prev = prev.getprevious()
                 if prev is not None and local(prev) == local(el):
@@ -640,6 +642,12 @@ def _apply_rules(elements, rules, name, orig, redo):
                 drop(el)
             elif r.get('drop'):
                 drop(el)
+            elif r.get('page_gap'):  # a spacer or running head at a printed page boundary that carries no page number
+                tail = el.tail
+                el.clear()
+                el.tag, el.tail = q('span'), tail
+                el.set(GAP_MARK, '1')
+                STATS['rules'][f'{i}:page-gap'] += 1
             elif r.get('unwrap'):
                 unwrap(el)
             if not r.get('continue'):  # continue = true: later matching rules also apply
@@ -1292,22 +1300,31 @@ def note_from_marker(el):
 SENTENCE_END = L.SENTENCE_END
 
 
-def merge_split_paragraphs(body):
+def merge_split_paragraphs(body, unmarked=False):
     """Join a paragraph cut at a printed page break: it stops mid-sentence, a page marker follows, then the
-    next paragraph continues (SBP-SRC-003)."""
+    next paragraph continues (SBP-SRC-003). unmarked: OCR text that also breaks paragraphs without any marker
+    (merge_unfinished option): a plain paragraph that stops mid-sentence takes the next plain paragraph."""
     for p in list(body.iter(q('p'))):
         while p.getparent() is not None:
             t = text_of(p)
             if not t or len(t) < 20 or SENTENCE_END.search(t) or p.get('class'):
                 break
-            nxt, markers = p.getnext(), []
+            if unmarked and (t.startswith('——') or re.search(r'[A-Za-z0-9]$', t)):
+                break  # without a page marker: an attribution line (——Name, title) or a line ending in a URL stays
+            nxt, markers, notes = p.getnext(), [], []
             ends_with_marker = len(p) and 'pagebreak' in L.types(p[-1]) and not (p[-1].tail or '').strip()
-            while nxt is not None and (not isinstance(nxt.tag, str) or 'pagebreak' in L.types(nxt)):
-                markers.append(nxt)
+            while nxt is not None and (not isinstance(nxt.tag, str) or 'pagebreak' in L.types(nxt)
+                                       or nxt.get(GAP_MARK) or (local(nxt) == 'aside' and 'footnote' in L.types(nxt))):
+                (notes if isinstance(nxt.tag, str) and local(nxt) == 'aside' else markers).append(nxt)
                 nxt = nxt.getnext()
-            if not (markers or ends_with_marker) or nxt is None or local(nxt) != 'p' or nxt.get('class') \
+            if not (markers or ends_with_marker or unmarked) or nxt is None or local(nxt) != 'p' or nxt.get('class') \
                     or set(L.types(nxt)):
                 break
+            for n in reversed(notes):  # page-foot notes printed between the halves follow the joined paragraph
+                n.getparent().remove(n)
+                n.tail = None
+                p.addnext(n)
+            markers = [m for m in markers if not (isinstance(m.tag, str) and m.get(GAP_MARK) and drop(m) is None)]
             for m in markers:
                 if isinstance(m.tag, str):
                     m.tail = None
@@ -1532,7 +1549,13 @@ def apply_inserts(body, inserts, name):
         if 'file' in ins and not fnmatch.fnmatch(name, ins['file']):
             continue
         ref_id = ins.get('before') or ins.get('after') or ins.get('into')
-        if ref_id == ':body':  # a document whose elements carry no ids (Calibre output): its body
+        if ins.get('before_text'):  # elements without ids: the first block whose text matches (a full-match regex)
+            rx = re.compile(ins['before_text'])
+            ref = next((e for e in body.iter(*(q(t) for t in ('p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6')))
+                        if rx.fullmatch(text_of(e).strip())), None)
+            ref_id = 'text'
+            ins = {**ins, 'before': ref_id}
+        elif ref_id == ':body':  # a document whose elements carry no ids (Calibre output): its body
             ref = body
         else:
             ref = next((e for e in body.iter() if isinstance(e.tag, str) and e.get('id') == ref_id), None)
@@ -1748,6 +1771,8 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
         reflow(body, conf['reflow'])
     merge_inline_runs(body)
     apply_replacements(body, conf.get('replace', []))
+    if conf.get('options', {}).get('replace_after_cleanup'):
+        REPLACE_AFTER_CLEANUP[:] = conf.get('replace', [])
     apply_map(body, rules, orig)
     tidy_noterefs(body)
     build_index_lists(body)
@@ -1783,7 +1808,10 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
     if opts.get('numbered_to_list'):  # again: items that sat in separate wrapper divs are siblings now
         numbered_to_list(body)
     if conf.get('options', {}).get('merge_split_paragraphs', True):
-        merge_split_paragraphs(body)
+        merge_split_paragraphs(body, opts.get('merge_unfinished', False))
+    for g in list(body.iter()):
+        if isinstance(g.tag, str) and g.get(GAP_MARK):
+            drop(g)
     number_headings(top)
     label_captions(top)
     clear_placeholder_alt(top)
@@ -2136,6 +2164,8 @@ def serialize_unit(u):
         if fix_punct:
             fix_zh_punct(body)  # punctuation that became adjacent to Chinese once spaces were removed
             fix_zh_spaces(body)
+        if REPLACE_AFTER_CLEANUP:  # OCR text: proof corrections were written against the cleaned text
+            apply_replacements(body, REPLACE_AFTER_CLEANUP)
     etree.cleanup_namespaces(html, top_nsmap={None: XH, 'epub': EP})
     return etree.tostring(html, xml_declaration=True, encoding='utf-8', doctype='<!DOCTYPE html>')
 
