@@ -110,6 +110,7 @@ keep_empty = true
 | `file` | 源文件路径 glob |
 | `only_child`、`contains`、`not_contains` | 只含某个子元素；含有某种后代（`contains` 可写 `标签.原 class`，如 `li.Biblio`）；不含某种后代 |
 | `text` | 元素文字的正则 |
+| `attr` | 源属性的正则表（每项整值匹配），用于没有 class、靠 `height`、`align`、`size` 区分角色的 MOBI 转出文件，例如 `attr = { height = "6pt", align = "center" }` |
 
 | 动作 | 含义 |
 | --- | --- |

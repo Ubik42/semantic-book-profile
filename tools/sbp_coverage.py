@@ -19,7 +19,7 @@ from pathlib import Path
 
 from lxml import etree
 
-BLOCK = re.compile(r'<(p|h[1-6]|li|dt|dd|td|th|figcaption|caption)\b[^>]*>(.*?)</\1>', re.S)
+BLOCK = re.compile(r'<(p|h[1-6]|li|dt|dd|td|th|figcaption|caption)\b[^>]*>(.*?)</\1>', re.S | re.I)
 FOLD = str.maketrans({',': '，', ';': '；', ':': '：', '?': '？', '!': '！', '(': '（', ')': '）',
                       '　': '', ' ': ''})
 

@@ -226,6 +226,8 @@ def matches(rule, el, name, orig):
             return False
     if 'not_contains' in rule and el.find(f".//{q(rule['not_contains'])}") is not None:
         return False
+    if 'attr' in rule and not all(re.fullmatch(v, el.get(k) or '') for k, v in rule['attr'].items()):
+        return False  # source attributes (MOBI conversions: height, align, size…), each value a regex
     if 'text' in rule and not re.search(rule['text'], text_of(el)):
         return False
     return True
@@ -1675,6 +1677,33 @@ def doc_rule_for(doc_rules, unit, index):
     return {}
 
 
+
+def tidy_noterefs(body):
+    """Note marks set into Chinese text: drop the whitespace a MOBI conversion leaves around them (and around the
+    empty anchor before them), which a browser renders as a space between Han characters."""
+    for a in list(body.iter(q('a'))):
+        if 'noteref' not in L.types(a):
+            continue
+        if all(local(d) in ('font', 'span', 'small', 'b', 'i') and not d.get('id') for d in a.iter() if d is not a):
+            mark = a.xpath('string()').strip()  # the mark only: wrappers inside it carry no meaning
+            for d in list(a):
+                a.remove(d)
+            a.text = mark
+        if a.tail and re.match(r'\s', a.tail) and re.match(rf'\s*[{L.HAN}“”‘’，。！？；：）]', a.tail):
+            a.tail = a.tail.lstrip()
+        prev = a.getprevious()
+        if prev is not None and local(prev) in ('span', 'a') and prev.get('id') and not len(prev) \
+                and not (prev.text or '').strip():
+            prev.tail = (prev.tail or '').strip() or None
+            prev = prev.getprevious() if prev.getprevious() is not None else None
+        if prev is None:
+            par = a.getparent()
+            if par is not None and par.text:
+                par.text = par.text.rstrip() if re.search(rf'[{L.HAN}”’）]\s+$', par.text) else par.text
+        elif prev.tail and re.search(rf'[{L.HAN}”’）]\s+$', prev.tail):
+            prev.tail = prev.tail.rstrip()
+
+
 def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
     """Return a list of units {'orig', 'top', 'lang', 'body_type'} for one input document."""
     conf = conf or {}
@@ -1687,6 +1716,7 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
         reflow(body, conf['reflow'])
     apply_replacements(body, conf.get('replace', []))
     apply_map(body, rules, orig)
+    tidy_noterefs(body)
     build_index_lists(body)
     apply_inserts(body, conf.get('insert', []), orig)
     opts = conf.get('options', {})
@@ -1813,6 +1843,13 @@ def collect_endnotes(kept):
              if 'endnote' in L.types(el)]
     if not found:
         return None
+    for _, aside in found:  # MOBI conversions: the link target is an empty anchor just before the note
+        prev = aside.getprevious()
+        if prev is not None and isinstance(prev.tag, str) and local(prev) in ('span', 'a') and prev.get('id') \
+                and not len(prev) and not (prev.text or '').strip():
+            if not aside.get('id'):
+                aside.set('id', prev.get('id'))
+                drop(prev)
     lang = kept[0]['lang']
     sec = etree.Element(q('section'))
     sec.set(EP_TYPE, 'endnotes')
