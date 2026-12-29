@@ -1817,12 +1817,31 @@ def default_doc_type(top):
     return None
 
 
+
+def drop_false_lang(top, doc_lang):
+    """A Chinese book whose paragraphs carry lang="en" (some Word and Calibre exports): drop a lang that the
+    element's own text contradicts, i.e. more Han characters than Latin letters under a non-Chinese lang."""
+    if not (doc_lang or '').lower().startswith('zh'):
+        return
+    for el in top.iter():
+        if not isinstance(el.tag, str):
+            continue
+        for k in ('lang', XML_LANG):
+            v = el.get(k)
+            if v and not v.lower().startswith('zh'):
+                t = el.xpath('string()')
+                han = len(re.findall(rf'[{L.HAN}]', t))
+                if han > len(re.findall(r'[A-Za-z]', t)) or not t.strip():
+                    del el.attrib[k]
+
+
 def finish_unit(unit, doc_rule, default_type):
     top = unit['top']
     tidy_breaks(top)
     for k in ('lang', XML_LANG):
         if k in top.attrib:
             del top.attrib[k]
+    drop_false_lang(top, unit['lang'])
     types = [t for t in L.types(top) if t in L.DOC_TYPES]
     if doc_rule.get('type'):
         types = [doc_rule['type']]
@@ -1961,6 +1980,7 @@ def assemble(units, doc_rules, default_type='chapter', name_fn=None):
                     tail = secs[-1]
                 else:
                     break
+            drop_false_lang(u['top'], u['lang'])
             for c in list(u['top']):
                 tail.append(c)
             STATS['merged_continuations'].append(f"{u['orig']} → {kept[-1]['orig']}")
