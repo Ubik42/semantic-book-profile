@@ -1942,7 +1942,7 @@ def heading_of(top):
     h = L.Linter.own_heading(top)
     if h is None:
         return ''
-    h = etree.fromstring(etree.tostring(h))
+    h = etree.fromstring(etree.tostring(h, with_tail=False))
     for n in h.iter(q('span')):
         if 'sbp-num' in (n.get('class') or '').split():
             n.text = ''
