@@ -72,6 +72,11 @@ section > p[epub\:type~="subtitle"] + p:not([epub\:type~="subtitle"]){margin-top
 aside.sbp-terms{margin:1.2em 0;padding:.6em 1em;border:1px solid var(--line);border-radius:6px;font-size:.92em}
 aside.sbp-terms dl{margin:.3em 0}
 .sbp-signature{text-align:right;margin-top:.8em}
+/* 剧本：说话人单独一行，台词与舞台说明在其下缩进；舞台说明用浅色 */
+.sbp-speaker{margin:1.1em 0 .1em;text-indent:0;font-family:var(--sans);font-weight:600;font-size:.92em;letter-spacing:.06em;color:var(--accent)}
+.sbp-speech{margin:0 0 .3em;padding-left:2em;text-indent:0}
+.sbp-direction{margin:.6em 0;padding-left:2em;text-indent:0;color:var(--muted)}
+.sbp-speaker + .sbp-direction{margin-top:0}
 section[epub\:type~="endnotes"] ol{padding-left:1.8em;font-size:.92em}
 section[epub\:type~="endnotes"] li{margin:.5em 0}
 section[epub\:type~="practices"] > :is(h2,h3,h4){border-top:1px solid var(--line);padding-top:.8em}

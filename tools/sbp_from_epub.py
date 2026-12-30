@@ -10,6 +10,7 @@ every spine document with sbp_convert, and writes work/<id>/source/ plus review/
 Navigation and cover-only documents are skipped; [[doc]] rules in the map can skip or retype the rest.
 """
 import argparse
+import fnmatch
 import hashlib
 import json
 import posixpath
@@ -88,6 +89,14 @@ def html_entities_to_chars(data):
     return out.encode('utf-8', errors='surrogateescape') if isinstance(data, bytes) else out
 
 
+def html_parse(data):
+    """The HTML parser, reading the bytes as UTF-8 unless the document declares another charset
+    (an XHTML file states its encoding only in the XML declaration, which the HTML parser ignores)."""
+    head = data[:1024].decode('ascii', 'replace').lower() if isinstance(data, bytes) else ''
+    m = re.search(r'encoding=["\']([\w-]+)', head) or re.search(r'charset=["\']?([\w-]+)', head)
+    return lhtml.fromstring(data, parser=lhtml.HTMLParser(encoding=m.group(1) if m else 'utf-8'))
+
+
 def parse_doc(data):
     """Strict XHTML first, then a recovering XML parse, then the HTML parser (re-namespaced)."""
     root, mode = None, 'xml'
@@ -98,10 +107,15 @@ def parse_doc(data):
         try:
             root = etree.fromstring(data, etree.XMLParser(recover=True, huge_tree=True))
             mode = 'xml-recovered'
+            # a recovering XML parse can stop at a stray end tag and drop the rest of the file
+            # (an inserted ad after a heading: <p>…</p></p>text</p>); the HTML parser keeps it
+            kept = len(''.join(root.itertext())) if root is not None else 0
+            if kept < 0.98 * len(''.join(html_parse(data).itertext())):
+                root = None
         except etree.XMLSyntaxError:
             root = None
     if root is None or C.local(root).lower() != 'html' or C.L.ns(root) != C.XH:
-        root = lhtml.fromstring(data)
+        root = html_parse(data)
         mode = 'html-reparsed'
         for el in root.iter():
             if isinstance(el.tag, str) and not el.tag.startswith('{'):
@@ -177,7 +191,11 @@ def main():
                 continue
             tree, mode = parse_doc(z.read(item['href']))
             parse_modes[item['href']] = mode
-            if is_cover_like(tree) and not conf.get('keep_cover'):
+            named = any(d.get('file') and fnmatch.fnmatch(item['href'], d['file']) for d in conf.get('doc', []))
+            svg_page = bool(tree.xpath('//*[local-name()="svg"]')) and not tree.xpath('//*[local-name()="img"]')
+            if is_cover_like(tree) and (not conf.get('keep_cover') or svg_page and not named):
+                # a page that only wraps one picture in svg is the converter's cover page, which repeats the book
+                # cover (cover.jpg): only a [[doc]] rule keeps it (keep_cover keeps plain img picture pages)
                 C.STATS['skipped_documents'].append(f"{item['href']}：只有图片")
                 continue
             units.extend(C.prepare(item['href'], tree, conf.get('rule', []), lang, conf=conf))

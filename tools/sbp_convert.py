@@ -453,10 +453,17 @@ def _apply_rules(elements, rules, name, orig, redo):
                         twin.set('class', rest['class'])
                     if rest.get('type'):
                         twin.set(EP_TYPE, rest['type'])
-                    twin.text = txt[m.start():].strip()
-                    for c in list(el):
-                        el.remove(c)
-                    el.text = txt[:m.start()].rstrip()
+                    head = el.text or ''
+                    if m.end() <= len(head):  # the cut lies in the leading text: inline children (note marks,
+                        twin.text = head[m.start():].lstrip()  # links) after it move to the new element intact
+                        for c in list(el):
+                            twin.append(c)
+                        el.text = head[:m.start()].rstrip()
+                    else:
+                        twin.text = txt[m.start():].strip()
+                        for c in list(el):
+                            el.remove(c)
+                        el.text = txt[:m.start()].rstrip()
                     twin.tail, el.tail = el.tail, None
                     if rest.get('wrap'):  # e.g. the rest is a quotation: blockquote[epigraph] > p
                         box = etree.Element(q(rest['wrap']))
@@ -813,9 +820,9 @@ def infer_notes(body):
                 n.remove(first)
                 STATS['renamed']['注释 id 上移（删除注号回链）'] += 1
             elif first is not None and first.get('id') and local(first) == 'a' and not len(first) \
-                    and re.fullmatch(r'\s*(?:[(（]\d+[)）]|\*+|[\u2460-\u2473])\s*', first.text or '') \
+                    and re.fullmatch(r'\s*(?:[(（〔【]\d+[)）〕】]|\*+|[\u2460-\u2473\u3251-\u325f\u32b1-\u32bf])\s*', first.text or '') \
                     and not (n.text or '').strip():
-                # a marker such as (1), * or ① linking back to the text (Chinese publisher footnotes):
+                # a marker such as (1), 〔1〕, 【1】, * or ① linking back to the text (Chinese publisher footnotes):
                 # the id goes to the note, the marker stays as text so the reader still sees it
                 n.set('id', first.get('id'))
                 unwrap(first)
@@ -1074,10 +1081,12 @@ def bullets_to_list(body):
                 run[0].addprevious(ul)
                 ul.tail = run[-1].tail
                 for r in run:
-                    if local(r) == 'p':
-                        r.tag = q('li')
-                        r.text = BULLET.sub('', r.text or '', count=1)
                     r.tail = None
+                    if local(r) != 'p':  # a page marker or picture between items goes to the end of the previous item
+                        ul[-1].append(r)
+                        continue
+                    r.tag = q('li')
+                    r.text = BULLET.sub('', r.text or '', count=1)
                     ul.append(r)
                 STATS['br_split']['项目符号列表'] += 1
             run = []
@@ -1717,8 +1726,17 @@ def tidy_noterefs(body):
             for d in list(a):
                 a.remove(d)
             a.text = mark
-        if a.tail and re.match(r'\s', a.tail) and re.match(rf'\s*[{L.HAN}“”‘’，。！？；：）]', a.tail):
+        if a.tail and re.match(r'\s', a.tail) and re.match(rf'\s*[{L.HAN}“”‘’，。、！？；：）》…—]', a.tail):
             a.tail = a.tail.lstrip()
+        while True:  # the mark inside wrappers (sup > small > a): the spaces sit around the outermost one
+            par = a.getparent()
+            if par is None or local(par) not in ('sup', 'small', 'span', 'font') or (par.text or '').strip() \
+                    or len([c for c in par if isinstance(c.tag, str)]) != 1 or (a.tail or '').strip():
+                break
+            a.tail = None
+            a = par
+            if a.tail and re.match(r'\s', a.tail) and re.match(rf'\s*[{L.HAN}“”‘’，。、！？；：）》…—]', a.tail):
+                a.tail = a.tail.lstrip()
         prev = a.getprevious()
         if prev is not None and local(prev) in ('span', 'a') and prev.get('id') and not len(prev) \
                 and not (prev.text or '').strip():
@@ -1759,6 +1777,41 @@ def merge_inline_runs(body):
             prev = c if isinstance(c.tag, str) else None
 
 
+def svg_images_to_img(body):
+    """An svg that only wraps one raster image (Calibre and Kindle cover pages: <svg><image xlink:href=…/></svg>)
+    becomes a plain img, so the image is collected, described and scaled like any other."""
+    SVG = 'http://www.w3.org/2000/svg'
+    for svg in list(body.iter(f'{{{SVG}}}svg')):
+        kids = [c for c in svg.iter() if c is not svg and isinstance(c.tag, str)]
+        if len(kids) != 1 or local(kids[0]) != 'image':
+            continue
+        href = kids[0].get('{http://www.w3.org/1999/xlink}href') or kids[0].get('href')
+        if not href:
+            continue
+        img = etree.Element(q('img'))
+        img.set('src', href)
+        img.set('alt', '')
+        img.tail = svg.tail
+        svg.getparent().replace(svg, img)
+        STATS['renamed']['svg>image → img'] += 1
+
+
+def prefix_ids(body, orig):
+    """prefix_ids option: every source file reuses the same ids (zhushi1, fhzs1 …), and several files become one
+    document. Prefix each id and each internal link target with its file's stem, after the rules ran on the source ids."""
+    stem = lambda path: re.sub(r'[^A-Za-z0-9_-]', '_', posixpath.splitext(posixpath.basename(path))[0])
+    own = stem(orig)
+    for el in body.iter():
+        if not isinstance(el.tag, str):
+            continue
+        if el.get('id'):
+            el.set('id', f"{own}-{el.get('id')}")
+        href = el.get('href') if local(el) == 'a' else None
+        if href and '#' in href and not re.match(r'^[a-z][a-z0-9+.-]*:', href, re.I):
+            path, _, frag = href.partition('#')
+            el.set('href', f"{path}#{stem(path) if path else own}-{frag}")
+
+
 def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
     """Return a list of units {'orig', 'top', 'lang', 'body_type'} for one input document."""
     conf = conf or {}
@@ -1770,10 +1823,15 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
     if conf.get('reflow'):
         reflow(body, conf['reflow'])
     merge_inline_runs(body)
+    svg_images_to_img(body)
+    # zero-width no-break space (a stray BOM) and zero-width space carry nothing in book text
+    apply_replacements(body, [{'pattern': '[\ufeff\u200b]', 'with': '', 'note': '零宽字符（U+FEFF、U+200B）'}])
     apply_replacements(body, conf.get('replace', []))
     if conf.get('options', {}).get('replace_after_cleanup'):
         REPLACE_AFTER_CLEANUP[:] = conf.get('replace', [])
     apply_map(body, rules, orig)
+    if conf.get('options', {}).get('prefix_ids'):
+        prefix_ids(body, orig)
     tidy_noterefs(body)
     build_index_lists(body)
     apply_inserts(body, conf.get('insert', []), orig)
@@ -1825,6 +1883,10 @@ def prepare(orig, tree, rules, lang, pre_hook=None, conf=None):
         fix_index_separators(top)
     root = tree.getroot()
     doc_lang = root.get('lang') or root.get(XML_LANG) or lang
+    if doc_lang != lang and (lang or '').startswith(('zh', 'ja')) and not doc_lang.startswith(('zh', 'ja')):
+        text = ''.join(top.itertext())  # a cover page marked lang="en" by the converter that now holds Chinese text
+        if len(re.findall(r'[\u3400-\u9fff]', text)) > len(re.findall(r'[A-Za-z]', text)):
+            doc_lang = lang
     body_type = [t for t in L.types(body) if t in L.TYPES_BY_TAG['body']]
     units = []
     for i, part in enumerate(split_top(top)):
